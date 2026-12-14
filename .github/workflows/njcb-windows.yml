@@ -28,6 +28,15 @@ jobs:
           npm install --global --force pnpm@11.28.5
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           pnpm install --frozen-lockfile
+      - name: Build NJCB preinstall payload
+        shell: pwsh
+        run: |
+          node --test tooling/offline-plugins/preinstall-selection.test.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $payload = Join-Path $pwd 'apps/desktop/.desktop-build/njcb-preinstall'
+          node tooling/offline-plugins/build-preinstall-payload.mjs tooling/offline-plugins/offline-output $payload
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "DSH_NJCB_PREINSTALL_PAYLOAD=$payload" | Out-File -FilePath $env:GITHUB_ENV -Encoding ascii -Append
       - name: Configure unsigned IT-managed test build
         shell: pwsh
         run: |
@@ -45,6 +54,9 @@ jobs:
           $out = 'apps/desktop/.desktop-build/targets/win-x64/unsigned-artifacts'
           $exe = Get-Item "$out/njcb-harness-$env:BUILD_VERSION-win-x64-unsigned.exe"
           $dest = Join-Path $env:RUNNER_TEMP 'njcb-installed'
+          # Seeding honours DSH_HOME; point the smoke install at a clean home so
+          # no pre-existing runner profile can mask a missing preinstall.
+          $env:DSH_HOME = Join-Path $env:RUNNER_TEMP 'njcb-install-home'
           $process = Start-Process $exe.FullName -ArgumentList "/S /D=$dest" -Wait -PassThru
           if ($process.ExitCode -ne 0) { throw "Install exited with $($process.ExitCode)" }
           $uninstallKeys = foreach ($hive in 'HKCU:', 'HKLM:') {
@@ -58,6 +70,18 @@ jobs:
             throw "Unexpected njcb harness uninstall registration: count=$($entries.Count), publisher=$($entries.Publisher)"
           }
           Write-Host "Verified Programs and Features publisher: $($entries[0].Publisher)"
+          $profileDir = Join-Path $env:DSH_HOME 'profiles\desktop'
+          $manifestPath = Join-Path $profileDir 'package.json'
+          if (!(Test-Path $manifestPath)) { throw "Preinstall did not create the desktop profile at $profileDir" }
+          $manifest = Get-Content $manifestPath -Raw | ConvertFrom-Json
+          foreach ($name in @('dshmarket', 'dsh-univer-office')) {
+            if (!$manifest.dependencies.PSObject.Properties[$name]) { throw "Preinstalled plugin $name is missing from $manifestPath" }
+          }
+          foreach ($name in @('dshmarket', 'dsh-univer-office')) {
+            if ($manifest.dsh.profile.bundles -notcontains $name) { throw "Preinstalled plugin $name is not an active bundle in $manifestPath" }
+          }
+          if (!(Test-Path (Join-Path $profileDir '.dsh-preinstall-marker.json'))) { throw 'Preinstall marker missing' }
+          Write-Host 'Verified plugins are installed and activated at install time.'
           $installed = Get-Item "$dest/njcb harness.exe"
           Remove-Item Env:NODE_OPTIONS -ErrorAction SilentlyContinue
           $env:NJCB_INSTALLED_EXE = $installed.FullName
