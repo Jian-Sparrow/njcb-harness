@@ -31,6 +31,14 @@ jobs:
       - name: Build NJCB preinstall payload
         shell: pwsh
         run: |
+          # The full offline snapshot lives only on the maintainer machine
+          # (gitignored, hundreds of MB). Without it there is no payload to cut;
+          # the installer stays plugin-free and seeding remains available through
+          # Seed-plugins.ps1. The verify step mirrors this condition.
+          if (!(Test-Path 'tooling/offline-plugins/offline-output/registry.json')) {
+            Write-Host 'offline-output snapshot absent; skipping preinstall payload build.'
+            exit 0
+          }
           node --test tooling/offline-plugins/preinstall-selection.test.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $payload = Join-Path $pwd 'apps/desktop/.desktop-build/njcb-preinstall'
@@ -70,6 +78,10 @@ jobs:
             throw "Unexpected njcb harness uninstall registration: count=$($entries.Count), publisher=$($entries.Publisher)"
           }
           Write-Host "Verified Programs and Features publisher: $($entries[0].Publisher)"
+          if (!$env:DSH_NJCB_PREINSTALL_PAYLOAD) {
+            Write-Host 'No preinstall payload in this build; skipping plugin seeding verification.'
+            exit 0
+          }
           $profileDir = Join-Path $env:DSH_HOME 'profiles\desktop'
           $manifestPath = Join-Path $profileDir 'package.json'
           if (!(Test-Path $manifestPath)) { throw "Preinstall did not create the desktop profile at $profileDir" }
