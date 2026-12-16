@@ -6,7 +6,20 @@
 
 Windows 安装包流水线成功后，离线包流水线使用该次构建的安装包、SHA256 清单和同一源码提交完成验证。手动运行离线包流水线时，填写成功的 `njcb-main` Windows 安装包流水线运行 ID。
 
+## 安装包预装
+
+Windows 安装包在**安装过程中**自动把两个插件装进 desktop profile，装完即可用，不需要插件 ZIP、不需要先启动客户端、不需要打开本机源：
+
+- `dshmarket`（内网插件市场，自带 `offline: true`）
+- `dsh-univer-office`
+
+清单由 `preinstall-selection.json` 固定，版本取自已提交的 `offline-output` 快照，构建时由 `build-preinstall-payload.mjs` 裁出依赖闭包；流水线 `njcb-windows.yml` 把它作为 `resources/njcb-preinstall` 打进安装包。NSIS 只在**全新安装**时播种：已有 profile 的升级一律跳过，不动用户配置；播种失败（含静默安装）以错误码 3 中止安装，日志在 `%LOCALAPPDATA%\njcb-updater\installer-logs\preinstall-plugins.log`。
+
+`billion-context` 和 `@openviking/dsh-memory-plugin` 故意不预装：前者接管全局上下文压缩策略，后两者需要另行配置的内网服务，装了却连不上比不装更糟。它们仍在市场里按需装。市场默认连 `http://127.0.0.1:4873`，装完要再装别的插件，按下面「内网安装」启动本机源即可。
+
 ## 内网安装
+
+下面的手动流程用于**从 ZIP 装其余插件**，以及在旧机器上做冷缓存验证；安装包已经预装的那两个不需要再走一遍。
 
 1. 完整解压 ZIP 到本地固定目录，例如 `C:\njcb-offline-plugins`，不要在 ZIP 内直接运行。
 2. 双击 `Start-offline-registry.cmd`。窗口出现 `http://127.0.0.1:4873/` 后保持打开。自带 Node，不需要安装 npm、Node 或 Python；源只允许本机访问，不连接外网。

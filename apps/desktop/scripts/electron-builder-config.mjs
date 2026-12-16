@@ -4,7 +4,7 @@ import { sharedTextureAddonNames, verifySharedTextureAddons } from './verify-sha
 import { X509Certificate } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { readFile, writeFile } from 'node:fs/promises'
-import { join, relative, sep } from 'node:path'
+import { join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
@@ -173,6 +173,12 @@ export function createElectronBuilderConfig(
     asarUnpack: unpack,
     extraResources: [
       { from: buildPaths.runtime, to: 'runtime' },
+      // Built by njcb-windows.yml from the committed full snapshot. A source
+      // build without the payload simply produces an installer that seeds no
+      // plugins; the installer script checks for the directory before using it.
+      ...(process.env.DSH_NJCB_PREINSTALL_PAYLOAD
+        ? [{ from: resolve(process.env.DSH_NJCB_PREINSTALL_PAYLOAD), to: 'njcb-preinstall' }]
+        : []),
       { from: fileURLToPath(new URL('../resources/icon-windows.png', import.meta.url)), to: 'icon.png' },
       // Windows tray bitmaps; macOS keeps the Dock and ships no menu bar icon.
       ...(packagesWindows ? [{ from: fileURLToPath(new URL('../resources/tray-windows.ico', import.meta.url)), to: 'tray.ico' }] : []),

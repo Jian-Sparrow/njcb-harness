@@ -254,6 +254,20 @@ ManifestDPIAware true
   ${EndIf}
   !insertmacro InstallerPublishStage 4
   !insertmacro dshFinishDirectories
+  ; Seed bundled plugins on a fresh install only. An existing profile is the
+  ; user's own data: upgrading must never rewrite its manifest, lockfile or
+  ; patch layer. The payload is optional for source builds, hence the guard.
+  ${IfNot} ${isUpdated}
+    IfFileExists "$INSTDIR\resources\njcb-preinstall\Seed-plugins.ps1" 0 dshSkipPreinstall
+      DetailPrint "Installing bundled plugins..."
+      ExecWait '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "$INSTDIR\resources\njcb-preinstall\Seed-plugins.ps1" -InstallDir "$INSTDIR" -SnapshotDir "$INSTDIR\resources\njcb-preinstall" -LogDir "${DSH_INSTALLER_LOG_DIR}"' $R0
+      ${If} $R0 != 0
+        DetailPrint "Plugin installation failed ($R0). See ${DSH_INSTALLER_LOG_DIR}\preinstall-plugins.log"
+        SetErrorLevel 3
+        Abort
+      ${EndIf}
+    dshSkipPreinstall:
+  ${EndIf}
   ${If} $RestartStatusJob != ""
   ${AndIf} $RestartStatusJob != 0
     System::Call 'kernel32::CloseHandle(p $RestartStatusJob)'
