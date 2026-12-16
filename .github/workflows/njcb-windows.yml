@@ -28,18 +28,15 @@ jobs:
           npm install --global --force pnpm@11.28.5
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           pnpm install --frozen-lockfile
+      - name: Build locked NJCB plugin snapshot
+        shell: pwsh
+        run: |
+          node --test tooling/offline-plugins/release-version.test.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tooling/offline-plugins/build-bundle.mjs tooling/offline-plugins/offline-output
       - name: Build NJCB preinstall payload
         shell: pwsh
         run: |
-          # The full offline snapshot is gitignored and absent from a CI checkout,
-          # but the identical registry ships committed as njcb-plugins.zip (the two
-          # registry.json hashes match). Extract it so the payload build proceeds.
-          if (!(Test-Path 'tooling/offline-plugins/offline-output/registry.json')) {
-            $snapshot = Join-Path $env:RUNNER_TEMP 'njcb-snapshot\njcb-plugins'
-            Expand-Archive -LiteralPath 'tooling/offline-plugins/njcb-plugins.zip' -DestinationPath (Join-Path $env:RUNNER_TEMP 'njcb-snapshot') -Force
-            New-Item -ItemType Directory -Force 'tooling/offline-plugins/offline-output' | Out-Null
-            Copy-Item -Recurse -Force (Join-Path $snapshot '*') 'tooling/offline-plugins\offline-output'
-          }
           node --test tooling/offline-plugins/preinstall-selection.test.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $payload = Join-Path $pwd 'apps/desktop/.desktop-build/njcb-preinstall'

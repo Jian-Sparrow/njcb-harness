@@ -1,4 +1,4 @@
-// Cut an installer-time payload from the committed full offline snapshot.
+// Cut an installer-time payload from the full snapshot built from selection-lock.json.
 //
 // This never re-resolves anything. The full snapshot already carries one exact
 // version per package and the tarballs that back them; the installer only needs

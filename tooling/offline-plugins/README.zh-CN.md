@@ -13,7 +13,9 @@ Windows 安装包在**安装过程中**自动把两个插件装进 desktop profi
 - `dshmarket`（内网插件市场，自带 `offline: true`）
 - `dsh-univer-office`
 
-清单由 `preinstall-selection.json` 固定，版本取自已提交的 `offline-output` 快照，构建时由 `build-preinstall-payload.mjs` 裁出依赖闭包；流水线 `njcb-windows.yml` 把它作为 `resources/njcb-preinstall` 打进安装包。NSIS 只在**全新安装**时播种：已有 profile 的升级一律跳过，不动用户配置；播种失败（含静默安装）以错误码 3 中止安装，日志在 `%LOCALAPPDATA%\njcb-updater\installer-logs\preinstall-plugins.log`。
+`njcb-windows.yml` 先核对 `preinstall-selection.json` 和 `selection.json` 的运行时、安装包版本及目标平台，再用 `build-bundle.mjs` 按 `selection-lock.json` 生成完整快照。构建机需要访问 npm。随后 `build-preinstall-payload.mjs` 从快照中提取两个预装插件及其依赖，打入安装包的 `resources/njcb-preinstall` 目录。无需提交插件 ZIP 或 `offline-output` 目录。
+
+NSIS 只在**全新安装**时预装插件，升级时保留已有的用户配置。预装失败时安装程序会以错误码 3 退出，静默安装也一样。日志位于 `%LOCALAPPDATA%\njcb-updater\installer-logs\preinstall-plugins.log`。
 
 `billion-context` 和 `@openviking/dsh-memory-plugin` 故意不预装：前者接管全局上下文压缩策略，后两者需要另行配置的内网服务，装了却连不上比不装更糟。它们仍在市场里按需装。市场默认连 `http://127.0.0.1:4873`，装完要再装别的插件，按下面「内网安装」启动本机源即可。
 

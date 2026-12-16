@@ -17,8 +17,8 @@ function Write-SeedLog {
 # The desktop CLI resolves the same home the app uses. Honour DSH_HOME so a
 # clean-room install can be redirected into a scratch tree (the smoke test uses
 # this); otherwise it is the ordinary %USERPROFILE%\.dsh.
-$home = if ($env:DSH_HOME -and $env:DSH_HOME.Trim()) { $env:DSH_HOME } else { Join-Path $env:USERPROFILE '.dsh' }
-$profileDir = Join-Path $home (Join-Path 'profiles' 'desktop')
+$dshHome = if ($env:DSH_HOME -and $env:DSH_HOME.Trim()) { $env:DSH_HOME } else { Join-Path $env:USERPROFILE '.dsh' }
+$profileDir = Join-Path $dshHome (Join-Path 'profiles' 'desktop')
 $cli = Join-Path $InstallDir (Join-Path 'resources\runtime\cli\bin' 'dsh.cmd')
 $exe = Join-Path $InstallDir 'njcb harness.exe'
 $serve = Join-Path $SnapshotDir 'serve.mjs'

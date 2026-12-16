@@ -173,7 +173,7 @@ export function createElectronBuilderConfig(
     asarUnpack: unpack,
     extraResources: [
       { from: buildPaths.runtime, to: 'runtime' },
-      // Built by njcb-windows.yml from the committed full snapshot. A source
+      // Built by njcb-windows.yml from the locked plugin snapshot. A source
       // build without the payload simply produces an installer that seeds no
       // plugins; the installer script checks for the directory before using it.
       ...(process.env.DSH_NJCB_PREINSTALL_PAYLOAD
