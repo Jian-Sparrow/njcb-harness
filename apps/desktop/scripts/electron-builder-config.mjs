@@ -68,6 +68,9 @@ export function createElectronBuilderConfig(
   if (skipNotarization && (unsigned || resolvedPlatform !== 'darwin')) throw new Error('Skipping notarization requires a signed macOS build')
   const packagesMacOS = targetPlatform === 'darwin' || (targetPlatform === undefined && hostPlatform === 'darwin')
   const packagesWindows = resolvedPlatform === 'win32'
+  const preinstall = packagesWindows && env.NJCB_PREINSTALL_PLUGINS === 'true'
+  const payload = env.DSH_NJCB_PREINSTALL_PAYLOAD
+  if (preinstall && !payload) throw new Error('desktop package: plugin preinstallation requires DSH_NJCB_PREINSTALL_PAYLOAD')
   let policy
   if (packagesWindows) policy = resolveWindowsPackagePolicy(env, unsigned)
   else if (!unsigned) policy = resolveDesktopPolicyEnvironment(env)
@@ -143,7 +146,9 @@ export function createElectronBuilderConfig(
         '-OutputDirectory', join(buildPaths.root, 'installer-ui')], {
         env: scrubWindowsSigningEnvironment(env), windowsHide: true,
       })
-      await writeFile(join(buildPaths.root, 'installer-ui', 'strings.nsh'), renderInstallerStrings(readInstallerLocales()), 'utf8')
+      const installerHeader = renderInstallerStrings(readInstallerLocales())
+      const pluginDirective = preinstall ? '!define NJCB_PREINSTALL_PLUGINS\n' : ''
+      await writeFile(join(buildPaths.root, 'installer-ui', 'strings.nsh'), installerHeader + pluginDirective, 'utf8')
       if (windowsSigner !== undefined) {
         await windowsSigner({ path: join(buildPaths.root, 'installer-ui', 'window-frame.dll'), hash: 'sha256', isNest: false })
       }
@@ -173,12 +178,7 @@ export function createElectronBuilderConfig(
     asarUnpack: unpack,
     extraResources: [
       { from: buildPaths.runtime, to: 'runtime' },
-      // Built by njcb-windows.yml from the locked plugin snapshot. A source
-      // build without the payload simply produces an installer that seeds no
-      // plugins; the installer script checks for the directory before using it.
-      ...(process.env.DSH_NJCB_PREINSTALL_PAYLOAD
-        ? [{ from: resolve(process.env.DSH_NJCB_PREINSTALL_PAYLOAD), to: 'njcb-preinstall' }]
-        : []),
+      ...(preinstall && payload ? [{ from: resolve(payload), to: 'njcb-preinstall' }] : []),
       { from: fileURLToPath(new URL('../resources/icon-windows.png', import.meta.url)), to: 'icon.png' },
       // Windows tray bitmaps; macOS keeps the Dock and ships no menu bar icon.
       ...(packagesWindows ? [{ from: fileURLToPath(new URL('../resources/tray-windows.ico', import.meta.url)), to: 'tray.ico' }] : []),

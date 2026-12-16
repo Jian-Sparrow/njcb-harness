@@ -8,30 +8,32 @@ Windows 安装包流水线成功后，离线包流水线使用该次构建的安
 
 ## 安装包预装
 
-Windows 安装包在**安装过程中**自动把两个插件装进 desktop profile，装完即可用，不需要插件 ZIP、不需要先启动客户端、不需要打开本机源：
+**当前默认关闭预装。** 锁定的 `dshmarket@1.73.18-intra.3` 和 `dsh-univer-office@0.4.0` 暂不支持 Harness `0.3.0-rc.3`。Windows 主程序单独打包，跳过插件快照和预装资源的构建。安装时不执行插件安装脚本，升级时不会清除用户已有的插件。
 
-- `dshmarket`（内网插件市场，自带 `offline: true`）
-- `dsh-univer-office`
+两个插件完成适配后，可将 `.github/workflows/njcb-windows.yml` 中的 `NJCB_PREINSTALL_PLUGINS` 改为 `'true'`，重新构建并验证全新安装。
 
-`njcb-windows.yml` 先核对 `preinstall-selection.json` 和 `selection.json` 的运行时、安装包版本及目标平台，再用 `build-bundle.mjs` 按 `selection-lock.json` 生成完整快照。构建机需要访问 npm。随后 `build-preinstall-payload.mjs` 从快照中提取两个预装插件及其依赖，打入安装包的 `resources/njcb-preinstall` 目录。无需提交插件 ZIP 或 `offline-output` 目录。
+启用预装后，`njcb-windows.yml` 先核对 `preinstall-selection.json` 和 `selection.json` 的运行时、安装包版本及目标平台，再用 `build-bundle.mjs` 按 `selection-lock.json` 生成完整快照。构建机需要访问 npm。随后 `build-preinstall-payload.mjs` 从快照中提取两个预装插件及其依赖，打入安装包的 `resources/njcb-preinstall` 目录。无需提交插件 ZIP 或 `offline-output` 目录。
 
-NSIS 只在**全新安装**时预装插件，升级时保留已有的用户配置。预装失败时安装程序会以错误码 3 退出，静默安装也一样。日志位于 `%LOCALAPPDATA%\njcb-updater\installer-logs\preinstall-plugins.log`。
-
-`billion-context` 和 `@openviking/dsh-memory-plugin` 故意不预装：前者接管全局上下文压缩策略，后两者需要另行配置的内网服务，装了却连不上比不装更糟。它们仍在市场里按需装。市场默认连 `http://127.0.0.1:4873`，装完要再装别的插件，按下面「内网安装」启动本机源即可。
+启用预装后，NSIS 只在**全新安装**时预装插件，升级时保留已有的用户配置。预装失败时安装程序会以错误码 3 退出，静默安装也一样。日志位于 `%LOCALAPPDATA%\njcb-updater\installer-logs\preinstall-plugins.log`。
 
 ## 内网安装
 
-下面的手动流程用于**从 ZIP 装其余插件**，以及在旧机器上做冷缓存验证；安装包已经预装的那两个不需要再走一遍。
+当前快照中有插件不支持 `0.3.0-rc.3`，暂时不要执行 `Install-plugins.cmd` 批量安装。使用独立离线包按需安装已确认兼容的插件。
 
 1. 完整解压 ZIP 到本地固定目录，例如 `C:\njcb-offline-plugins`，不要在 ZIP 内直接运行。
 2. 双击 `Start-offline-registry.cmd`。窗口出现 `http://127.0.0.1:4873/` 后保持打开。自带 Node，不需要安装 npm、Node 或 Python；源只允许本机访问，不连接外网。
-3. **先只装插件市场**（推荐）：启动 NJCB Harness → 「插件」→「添加插件」→ 选「自定义地址」→ 填 `http://127.0.0.1:4873/` → 名称填 `dshmarket`、版本选快照里的那个 → 安装 → 按提示重启。侧边栏打开市场，标题栏出现「内网离线」就对了。内网模式（`offline: true`）写在市场包自己的 `cordis.patch.yml` 里（`insert` 行的 `config`），所以从界面装也是内网模式，不需要任何人改配置文件；未指定 `npmRegistry` 时默认就是 `http://127.0.0.1:4873`。要换地址/端口才在 profile 的补丁层里写 `npmRegistry`（`config` 整块替换，`offline: true` 要一起写）。
-4. **其余插件按需装**：市场把源当目录读——源里有哪些插件就列哪些，依赖包不会混进来；点安装即可，装完按提示重启。源窗口要一直开着，市场不存包。要往源里加插件见下文「往源里加插件」。
-5. **一次装齐 22 个（可选）**：先启动过 NJCB Harness 以初始化 desktop profile，然后从托盘彻底退出；双击 `Install-plugins.cmd`。自定义安装目录时，在终端运行 `Install-plugins.cmd -InstallDir "D:\Apps\njcb harness"`。它调用安装包自带的 CLI，不替换现有配置，也不绕过版本检查。执行前建议备份 `%USERPROFILE%\.dsh\profiles\desktop`。如果它报「njcb harness is still running」，提示里会列出实际占用进程的 PID、进程名和路径；确认可以结束它们时加 `-Force`（脚本会自行结束并等它们退出）。
-6. `Install-plugins.cmd` 装完后还会往 profile 的 `cordis.patch.yml` 里写一段 `- id: dsh-market` / `offline: true`。这与包里自带的那段并存，值相同、无冲突（先应用包，再应用 profile 层，后者胜）。写之前它检查三件事：profile 目录存在；文件里没有已启用的 `dsh-market` 行；没有别人配的 `npmRegistry`（那种情况只提示不覆盖）。新建 profile 的补丁层是一个 `[]` 空数组，直接往后追加会让整个文件解析失败、客户端起不来，所以它是**替换**那个 `[]` 而不是追加。文件按字节写入（不做转码），Notepad 存成 ANSI/GBK 的注释不会被打乱。不需要内网模式时加 `-SkipMarketConfig`。
-7. 安装完成可关闭临时源窗口。插件自身运行不依赖这个源；后续安装/升级时才需再次打开。
+3. 启动 NJCB Harness →「插件」→「添加插件」→「自定义地址」，填入 `http://127.0.0.1:4873/`。输入兼容的插件名，选择快照中的版本，安装并按提示重启客户端。
+4. 安装后可关闭本机源窗口，下次安装或升级时再启动。
 
-装失败报 `No matching version found` 时不要重装客户端，也不要改版本号：双击 `Clean-profile.cmd -FreshPlugins` 清掉旧的解析记录与旧插件清单，再按第 3 步装市场（原理与逐条动作见「故障定位」）。
+### 插件适配后再使用市场或批量安装
+
+1. **安装已适配的插件市场**：启动 NJCB Harness → 「插件」→「添加插件」→ 选「自定义地址」→ 填 `http://127.0.0.1:4873/` → 名称填 `dshmarket`、版本选快照里的那个 → 安装 → 按提示重启。侧边栏打开市场，标题栏出现「内网离线」就对了。内网模式（`offline: true`）写在市场包自己的 `cordis.patch.yml` 里（`insert` 行的 `config`），所以从界面装也是内网模式，不需要任何人改配置文件；未指定 `npmRegistry` 时默认就是 `http://127.0.0.1:4873`。要换地址/端口才在 profile 的补丁层里写 `npmRegistry`（`config` 整块替换，`offline: true` 要一起写）。
+2. **其余插件按需装**：市场把源当目录读——源里有哪些插件就列哪些，依赖包不会混进来；点安装即可，装完按提示重启。源窗口要一直开着，市场不存包。要往源里加插件见下文「往源里加插件」。
+3. **确认全部插件兼容后再一次装齐 22 个（可选）**：先启动过 NJCB Harness 以初始化 desktop profile，然后从托盘彻底退出；双击 `Install-plugins.cmd`。自定义安装目录时，在终端运行 `Install-plugins.cmd -InstallDir "D:\Apps\njcb harness"`。它调用安装包自带的 CLI，不替换现有配置，也不绕过版本检查。执行前建议备份 `%USERPROFILE%\.dsh\profiles\desktop`。如果它报「njcb harness is still running」，提示里会列出实际占用进程的 PID、进程名和路径；确认可以结束它们时加 `-Force`（脚本会自行结束并等它们退出）。
+4. `Install-plugins.cmd` 装完后还会往 profile 的 `cordis.patch.yml` 里写一段 `- id: dsh-market` / `offline: true`。这与包里自带的那段并存，值相同、无冲突（先应用包，再应用 profile 层，后者胜）。写之前它检查三件事：profile 目录存在；文件里没有已启用的 `dsh-market` 行；没有别人配的 `npmRegistry`（那种情况只提示不覆盖）。新建 profile 的补丁层是一个 `[]` 空数组，直接往后追加会让整个文件解析失败、客户端起不来，所以它是**替换**那个 `[]` 而不是追加。文件按字节写入（不做转码），Notepad 存成 ANSI/GBK 的注释不会被打乱。不需要内网模式时加 `-SkipMarketConfig`。
+5. 安装完成可关闭临时源窗口。插件自身运行不依赖这个源；后续安装/升级时才需再次打开。
+
+装失败报 `No matching version found` 时不要重装客户端，也不要改版本号：双击 `Clean-profile.cmd -FreshPlugins` 清掉旧的解析记录与旧插件清单，再按本节第 1 步装市场（原理与逐条动作见「故障定位」）。
 
 源仅收录本次清单与依赖，不是全量 npm 镜像。已有额外插件、额外 scope 源配置或代理配置可能导致安装请求超出清单；如出现 `NOT IN SNAPSHOT`，保留包名和错误日志，不要随意更改版本。不要点「全部更新」尝试更新到公网最新版。
 

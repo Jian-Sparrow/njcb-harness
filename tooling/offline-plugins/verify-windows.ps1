@@ -2,9 +2,8 @@ param([Parameter(Mandatory=$true)][string]$Bundle, [Parameter(Mandatory=$true)][
 $ErrorActionPreference = 'Stop'
 $Bundle = (Resolve-Path $Bundle).Path
 $dest = Join-Path $env:RUNNER_TEMP 'njcb-offline-installed'
-# The installer now seeds two plugins during installation and honours DSH_HOME.
-# Set it before running the installer so seeding lands in this scratch home
-# instead of the runner account's real profile.
+# Keep both installation and plugin verification in an isolated profile,
+# including when the optional installer preinstall step is enabled.
 $env:DSH_HOME = Join-Path $env:RUNNER_TEMP 'njcb-offline-empty-home'
 $profileDir = Join-Path $env:DSH_HOME 'profiles\desktop'
 $setup = Start-Process (Resolve-Path $Installer).Path -ArgumentList "/S /D=$dest" -Wait -PassThru
