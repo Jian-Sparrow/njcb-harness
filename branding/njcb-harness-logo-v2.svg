@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="2048" height="2048" viewBox="0 0 108 108" role="img" aria-labelledby="title">
+  <title id="title">NJCB Harness 梅花标志</title>
+  <g fill="#E50012" transform="translate(54 56.62)">
+    <g id="blossom">
+      <path id="petal" d="M-21.92933-22.75224
+        A22.4 22.4 0 0 1 20.65737-35.98216
+        A28.05 28.05 0 0 0 8.55377-30.42027
+        A31.6 31.6 0 0 0-21.92933-22.75224Z"/>
+      <use xlink:href="#petal" transform="rotate(72)"/>
+      <use xlink:href="#petal" transform="rotate(144)"/>
+      <use xlink:href="#petal" transform="rotate(216)"/>
+      <use xlink:href="#petal" transform="rotate(288)"/>
+    </g>
+    <g id="harness" transform="scale(.044) translate(-625.5 -658)">
+      <path d="M152 361V287
+        C152 247.24 184.24 215 224 215H375
+        C388.5 215 399.5 220 411 230L816.5 584V272
+        C816.5 240.52 842.02 215 873.5 215H1075
+        C1088.25 215 1099 225.75 1099 239V923
+        C1061.8 867.9 1000.5 834.2 936 820
+        C838.2 798.5 754.6 775.4 716 671
+        C652.3 498.9 421.5 475.5 264 458.8
+        C209.2 453 152 424.7 152 361Z"/>
+      <path d="M152 482
+        C220 560.2 271.3 584.9 368 611.5
+        C447.2 633.3 473.8 659.1 520 727
+        C626.8 884 761.8 916.2 940 928
+        C998.8 931.9 1099 956.2 1099 1031
+        C1099 1069.66 1067.66 1101 1029 1101H778
+        C765 1101 754.5 1097 743 1087
+        C638 995 527 898 421.25 802V1046
+        C421.25 1076.38 396.63 1101 366.25 1101H176
+        C162.75 1101 152 1090.25 152 1077Z"/>
+    </g>
+  </g>
+</svg>

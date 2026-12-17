@@ -61,19 +61,13 @@ it('boots the built plugin graph and renders a fixture session end to end', asyn
 
   // The sidebar renders from the boot graph: every inject layer activated.
   const tree = await screen.findByRole('tree', { name: 'Sessions' }, { timeout: 10_000 })
+  const identity = screen.getByText('njcb harness').closest('button')!
+  expect(identity.textContent).toBe('njcb harness')
+  expect(identity.querySelector('[data-slot="sidebar.brand.mark"] image')?.getAttribute('href')).toMatch(/^data:image\/svg\+xml;base64,/)
   if (clientBuildValue('DSH_CLIENT_BUILD_PROFILE') === 'official') {
-    expect(document.querySelector('svg[viewBox="26 0 156 24"]')).not.toBeNull()
-    screen.getByText('njcb harness')
+    expect(identity.querySelector('svg[viewBox="26 0 156 24"]')).not.toBeNull()
   } else {
-    expect(document.querySelector('svg[viewBox="0 0 24 24"] image')?.getAttribute('href')).toMatch(/^data:image\/png;base64,/)
-    const version = clientBuildValue('DSH_CLIENT_VERSION')
-    if (version === undefined) throw new Error('default client build record must carry DSH_CLIENT_VERSION')
-    const commit = clientBuildValue('DSH_CLIENT_COMMIT_HASH')
-    const buildVersion = version
-      + (commit === undefined ? '' : `-${commit}`)
-      + (clientBuildValue('DSH_CLIENT_GIT_DIRTY') === 'true' ? '-dirty' : '')
-    screen.getByText('njcb harness')
-    screen.getByText(buildVersion)
+    expect(clientBuildValue('DSH_CLIENT_VERSION')).toBeDefined()
   }
   // The compact layout dropped group session counts; the fixture workspace
   // group row renders immediately with its sessions beneath it.

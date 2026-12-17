@@ -307,7 +307,7 @@ describe('FishLogo', () => {
     const svg = container.querySelector('svg')!
     expect(svg.getAttribute('width')).toBe('24')
     expect(svg.getAttribute('height')).toBe('24')
-    expect(svg.querySelector('image')?.getAttribute('href')).toMatch(/^data:image\/png;base64,/)
+    expect(svg.querySelector('image')?.getAttribute('href')).toMatch(/^data:image\/svg\+xml;base64,/)
   })
 })
 

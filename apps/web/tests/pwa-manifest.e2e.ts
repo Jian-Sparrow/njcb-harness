@@ -25,7 +25,7 @@ async function pixels(page: Page, url: string, size: number) {
     for (let y = 0; y < size; y += 1) {
       for (let x = 0; x < size; x += 1) {
         const at = (y * size + x) * 4
-        // Measure contrast over white so transparent corners cannot count as whale ink.
+        // Measure contrast over white so transparent corners cannot count as ink.
         const opacity = data[at + 3]! / 255
         const brightness = (data[at]! + data[at + 1]! + data[at + 2]!) * opacity + 765 * (1 - opacity)
         if (brightness >= 384) continue
@@ -134,7 +134,7 @@ it('ships the NJCB artwork in both document color schemes', async () => {
   const light = await readFile(join(DIST_ROOT, 'favicon.svg'), 'utf8')
   const dark = await readFile(join(DIST_ROOT, 'favicon-dark.svg'), 'utf8')
   expect(light).not.toContain('<style>')
-  expect(light).toContain('data:image/png;base64,')
+  expect(light).toBe(await readFile(TILE_SOURCE, 'utf8'))
   expect(light).toBe(await readFile(join(DIST_ROOT, '../public/favicon.svg'), 'utf8'))
   expect(dark).toBe(light)
 })
@@ -154,22 +154,13 @@ it('preserves fractional coverage along the Apple icon curves', async () => {
       const context = canvas.getContext('2d')!
       context.drawImage(image, 0, 0, 180, 180)
       const { data } = context.getImageData(0, 0, 180, 180)
-      const brightness = (x: number, y: number): number => {
-        const at = (y * 180 + x) * 4
-        return (data[at]! + data[at + 1]! + data[at + 2]!) / 3
-      }
+      // The green channel spans 0 in the red mark (#E50012) to 255 in the white tile.
+      const green = (x: number, y: number): number => data[(y * 180 + x) * 4 + 1]!
       let partial = 0
       for (let y = 1; y < 179; y += 1) {
         for (let x = 1; x < 179; x += 1) {
-          const value = brightness(x, y)
-          if (value <= 85 || value >= 200) continue
-          // Neighboring ink and background distinguish edge coverage from the
-          // source's gradients and shadows, which remain in both renderings.
-          const neighbors: number[] = []
-          for (let dy = -1; dy <= 1; dy += 1) {
-            for (let dx = -1; dx <= 1; dx += 1) neighbors.push(brightness(x + dx, y + dy))
-          }
-          if (Math.min(...neighbors) < 70 && Math.max(...neighbors) > 220) partial += 1
+          const value = green(x, y)
+          if (value > 0 && value < 255) partial += 1
         }
       }
       return partial

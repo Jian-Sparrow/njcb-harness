@@ -198,14 +198,15 @@ describe('SidebarRoot.module.css', () => {
     expect(declarations('.collapsed :where(:scope, *) .newSession')?.get('width')).toBe('36px')
   })
 
-  it('keeps full-size brand artwork with a compact mark-to-name gap', () => {
-    expect(declarations('.brandIdentity')?.get('gap')).toBe('5px')
+  it('centers the mark and single-line name in one row', () => {
+    expect(declarations('.brandIdentity')?.get('display')).toBe('inline-flex')
+    expect(declarations('.brandIdentity')?.get('align-items')).toBe('center')
+    expect(declarations('.brandIdentity')?.get('gap')).toBe('8px')
     expect(declarations('.brandIdentity')?.get('height')).toBe('24px')
     expect(declarations('.brandName')?.get('height')).toBe('24px')
     expect(declarations('.brandName')?.get('line-height')).toBe('24px')
-    expect(declarations('.brandName')?.get('font-size')).toBe('18px')
-    expect(declarations('.fallbackBrandName')?.get('font-size')).toBe('17px')
-    expect(declarations('.fallbackBrandName')?.get('white-space')).toBe('nowrap')
+    expect(declarations('.brandName')?.get('font-size')).toBe('17px')
+    expect(declarations('.brandName')?.get('white-space')).toBe('nowrap')
   })
 
   it('lays panel trailing content out after the title like a Session row, reserving no room without content', () => {

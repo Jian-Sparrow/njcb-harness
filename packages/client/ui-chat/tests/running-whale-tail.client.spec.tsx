@@ -12,6 +12,6 @@ describe('RunningWhaleTail', () => {
     const icon = view.container.firstElementChild!
     expect(icon.tagName).toBe('SPAN')
     expect(icon.getAttribute('aria-hidden')).toBe('true')
-    expect(icon.querySelector('image')?.getAttribute('href')).toMatch(/^data:image\/png;base64,/)
+    expect(icon.querySelector('image')?.getAttribute('href')).toMatch(/^data:image\/svg\+xml;base64,/)
   })
 })

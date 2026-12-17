@@ -144,19 +144,14 @@ exports[`sidebar shell snapshots > renders Windows caption controls in expanded 
               data-slot="sidebar.brand.mark"
               style="display: contents;"
             >
-              <span
-                class="copyVersion"
-                data-copy-version="true"
-              >
-                <svg
-                  aria-hidden="true"
-                  data-content="054ee664"
-                  fill="none"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  width="24"
-                />
-              </span>
+              <svg
+                aria-hidden="true"
+                data-content="877d2ba0"
+                fill="none"
+                height="24"
+                viewBox="0 0 24 24"
+                width="24"
+              />
             </div>
           </span>
           <span
@@ -167,21 +162,7 @@ exports[`sidebar shell snapshots > renders Windows caption controls in expanded 
               data-slot="sidebar.brand.name"
               style="display: contents;"
             >
-              <span
-                class="localBuildBrand copyVersion"
-                data-copy-version="true"
-              >
-                <span
-                  class="localBuildTitle"
-                >
-                  njcb harness
-                </span>
-                <span
-                  class="buildVersion"
-                >
-                  1.2.3-rc.4-abc1234-dirty
-                </span>
-              </span>
+              njcb harness
             </div>
           </span>
         </span>
@@ -317,7 +298,7 @@ exports[`sidebar shell snapshots > renders the collapsed rail after the crossfad
           >
             <svg
               aria-hidden="true"
-              data-content="054ee664"
+              data-content="877d2ba0"
               fill="none"
               height="24"
               viewBox="0 0 24 24"
@@ -449,19 +430,14 @@ exports[`sidebar shell snapshots > renders the expanded column (wordmark, capsul
               data-slot="sidebar.brand.mark"
               style="display: contents;"
             >
-              <span
-                class="copyVersion"
-                data-copy-version="true"
-              >
-                <svg
-                  aria-hidden="true"
-                  data-content="054ee664"
-                  fill="none"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  width="24"
-                />
-              </span>
+              <svg
+                aria-hidden="true"
+                data-content="877d2ba0"
+                fill="none"
+                height="24"
+                viewBox="0 0 24 24"
+                width="24"
+              />
             </div>
           </span>
           <span
@@ -472,21 +448,7 @@ exports[`sidebar shell snapshots > renders the expanded column (wordmark, capsul
               data-slot="sidebar.brand.name"
               style="display: contents;"
             >
-              <span
-                class="localBuildBrand copyVersion"
-                data-copy-version="true"
-              >
-                <span
-                  class="localBuildTitle"
-                >
-                  njcb harness
-                </span>
-                <span
-                  class="buildVersion"
-                >
-                  1.2.3-rc.4-abc1234-dirty
-                </span>
-              </span>
+              njcb harness
             </div>
           </span>
         </span>
@@ -622,19 +584,14 @@ exports[`sidebar shell snapshots > renders the expanded column in the default lo
               data-slot="sidebar.brand.mark"
               style="display: contents;"
             >
-              <span
-                class="copyVersion"
-                data-copy-version="true"
-              >
-                <svg
-                  aria-hidden="true"
-                  data-content="054ee664"
-                  fill="none"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  width="24"
-                />
-              </span>
+              <svg
+                aria-hidden="true"
+                data-content="877d2ba0"
+                fill="none"
+                height="24"
+                viewBox="0 0 24 24"
+                width="24"
+              />
             </div>
           </span>
           <span
@@ -645,21 +602,7 @@ exports[`sidebar shell snapshots > renders the expanded column in the default lo
               data-slot="sidebar.brand.name"
               style="display: contents;"
             >
-              <span
-                class="localBuildBrand copyVersion"
-                data-copy-version="true"
-              >
-                <span
-                  class="localBuildTitle"
-                >
-                  njcb harness
-                </span>
-                <span
-                  class="buildVersion"
-                >
-                  1.2.3-rc.4-abc1234-dirty
-                </span>
-              </span>
+              njcb harness
             </div>
           </span>
         </span>
