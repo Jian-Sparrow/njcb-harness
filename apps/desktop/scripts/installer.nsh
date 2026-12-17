@@ -254,20 +254,6 @@ ManifestDPIAware true
   ${EndIf}
   !insertmacro InstallerPublishStage 4
   !insertmacro dshFinishDirectories
-  !ifdef NJCB_PREINSTALL_PLUGINS
-    ; Only seed on a fresh install. Upgrades leave the existing profile untouched.
-    ${IfNot} ${isUpdated}
-      IfFileExists "$INSTDIR\resources\njcb-preinstall\Seed-plugins.ps1" 0 dshSkipPreinstall
-        DetailPrint "Installing bundled plugins..."
-        ExecWait '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "$INSTDIR\resources\njcb-preinstall\Seed-plugins.ps1" -InstallDir "$INSTDIR" -SnapshotDir "$INSTDIR\resources\njcb-preinstall" -LogDir "${DSH_INSTALLER_LOG_DIR}"' $R0
-        ${If} $R0 != 0
-          DetailPrint "Plugin installation failed ($R0). See ${DSH_INSTALLER_LOG_DIR}\preinstall-plugins.log"
-          SetErrorLevel 3
-          Abort
-        ${EndIf}
-      dshSkipPreinstall:
-    ${EndIf}
-  !endif
   ${If} $RestartStatusJob != ""
   ${AndIf} $RestartStatusJob != 0
     System::Call 'kernel32::CloseHandle(p $RestartStatusJob)'

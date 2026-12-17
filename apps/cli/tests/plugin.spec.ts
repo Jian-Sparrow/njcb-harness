@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { getDshRuntimeVersion, initProfile, readProfileVersionExemptions } from '@deepseek-ai/dsh-app-boot'
-import { PROFILE_TEMPLATES, type ProfileTemplate } from '@deepseek-ai/dsh-official-bundles'
+import { PROFILE_TEMPLATES } from '@deepseek-ai/dsh-official-bundles'
 import { runPluginCommand, runProfilePnpm } from '@deepseek-ai/dsh-plugin-manager/operations'
 import { runPlugin } from '../src/plugin.ts'
 
@@ -64,25 +64,6 @@ it.each([
   expect(stderr).toHaveBeenCalled()
   expect(existsSync(join(dir, 'compatibility.json'))).toBe(false)
   expect(runPluginCommand).not.toHaveBeenCalled()
-})
-
-it('seeds the reserved desktop profile through the web template without pnpm', async () => {
-  const { home, stderr } = fixture()
-  const dir = join(home, 'profiles', 'desktop')
-  expect(await runPlugin('desktop', ['seed-profile'])).toBe(0)
-  const seeded = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as { dsh: { profile: { bundles: string[] } } }
-  expect(seeded.dsh.profile.bundles).toEqual((PROFILE_TEMPLATES.web as ProfileTemplate).bundles)
-  expect(existsSync(join(dir, 'cordis.patch.yml'))).toBe(true)
-  expect(existsSync(join(dir, 'pnpm-workspace.yaml'))).toBe(true)
-  // Re-running is a no-op and must not reset a profile the app has since changed.
-  const manifest = join(dir, 'package.json')
-  const original = readFileSync(manifest, 'utf8')
-  expect(await runPlugin('desktop', ['seed-profile'])).toBe(0)
-  expect(readFileSync(manifest, 'utf8')).toBe(original)
-  expect(await runPlugin('desktop', ['seed-profile', 'extra'])).toBe(1)
-  expect(stderr).toHaveBeenCalled()
-  expect(runPluginCommand).not.toHaveBeenCalled()
-  expect(runProfilePnpm).not.toHaveBeenCalled()
 })
 
 it('uses shipped profile defaults when listing a missing profile', async () => {

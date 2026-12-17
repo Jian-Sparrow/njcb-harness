@@ -6,16 +6,6 @@
 
 Windows 安装包流水线成功后，离线包流水线使用该次构建的安装包、SHA256 清单和同一源码提交完成验证。手动运行离线包流水线时，填写成功的 `njcb-main` Windows 安装包流水线运行 ID。
 
-## 安装包预装
-
-**当前默认关闭预装。** 锁定的 `dshmarket@1.73.18-intra.3` 和 `dsh-univer-office@0.4.0` 暂不支持 Harness `0.3.0-rc.3`。Windows 主程序单独打包，跳过插件快照和预装资源的构建。安装时不执行插件安装脚本，升级时不会清除用户已有的插件。
-
-两个插件完成适配后，可将 `.github/workflows/njcb-windows.yml` 中的 `NJCB_PREINSTALL_PLUGINS` 改为 `'true'`，重新构建并验证全新安装。
-
-启用预装后，`njcb-windows.yml` 先核对 `preinstall-selection.json` 和 `selection.json` 的运行时、安装包版本及目标平台，再用 `build-bundle.mjs` 按 `selection-lock.json` 生成完整快照。构建机需要访问 npm。随后 `build-preinstall-payload.mjs` 从快照中提取两个预装插件及其依赖，打入安装包的 `resources/njcb-preinstall` 目录。无需提交插件 ZIP 或 `offline-output` 目录。
-
-启用预装后，NSIS 只在**全新安装**时预装插件，升级时保留已有的用户配置。预装失败时安装程序会以错误码 3 退出，静默安装也一样。日志位于 `%LOCALAPPDATA%\njcb-updater\installer-logs\preinstall-plugins.log`。
-
 ## 内网安装
 
 当前快照中有插件不支持 `0.3.0-rc.3`，暂时不要执行 `Install-plugins.cmd` 批量安装。使用独立离线包按需安装已确认兼容的插件。

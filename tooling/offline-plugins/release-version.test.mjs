@@ -9,16 +9,12 @@ test('offline plugins target the same runtime and installer as the Windows build
   const product = JSON.parse(read('package.json'));
   const desktop = JSON.parse(read('apps/desktop/package.json'));
   const selection = JSON.parse(read('tooling/offline-plugins/selection.json'));
-  const preinstall = JSON.parse(read('tooling/offline-plugins/preinstall-selection.json'));
   const workflow = read('.github/workflows/njcb-windows.yml');
   const buildVersion = workflow.match(/^\s+BUILD_VERSION: (\S+)$/m)?.[1];
   assert.equal(desktop.version, product.version);
   assert.equal(selection.runtime, product.version);
   assert.equal(selection.installer, buildVersion);
   assert.ok(buildVersion.startsWith(`${product.version}.`));
-  for (const field of ['runtime', 'installer', 'platform']) {
-    assert.equal(preinstall[field], selection[field], `Preinstall ${field} must match the offline bundle`);
-  }
 });
 
 async function resolveInstaller(runId, run) {

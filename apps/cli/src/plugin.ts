@@ -2,7 +2,7 @@
 import { runPluginCommand, runProfilePnpm, setProfileVersionExemption, type PackageOperationOptions } from '@deepseek-ai/dsh-plugin-manager/operations'
 import { INSTALL_ANCHOR } from './profile-boot.ts'
 import { initProfile, readProfileCompatibility, resolveProfileDir, type ProfileContext } from '@deepseek-ai/dsh-app-boot'
-import { PROFILE_TEMPLATES, DEFAULT_PROFILE_BUNDLES, type ProfileTemplate } from '@deepseek-ai/dsh-official-bundles'
+import { PROFILE_TEMPLATES, DEFAULT_PROFILE_BUNDLES } from '@deepseek-ai/dsh-official-bundles'
 import { withFileLock } from '@deepseek-ai/dsh-atomic-write'
 import { existsSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
@@ -69,31 +69,6 @@ async function versionCommand(profile: string, args: readonly string[]): Promise
  * @returns Zero on success; nonzero on invalid approval or package-manager failure.
  */
 export async function runPlugin(profile: string, args: readonly string[], packageManager?: ProfileContext['packageManager']): Promise<number> {
-  // Installer-time seeding initializes the reserved profile before the GUI has
-  // ever run. It is deliberately the only desktop command allowed to create
-  // the profile: every other path still requires the application to own it.
-  if (profile === 'desktop' && args[0] === 'seed-profile') {
-    if (args.length !== 1) {
-      process.stderr.write('dsh: usage: dsh plugin --profile desktop seed-profile\n')
-      return 1
-    }
-    const dir = resolveProfileDir(profile)
-    try {
-      // The lock file is written beside package.json, so the directory has to
-      // exist before the lock is taken; the call inside the lock is harmless.
-      await mkdir(dir, { recursive: true })
-      await withFileLock(join(dir, 'package.json'), async () => {
-        await mkdir(dir, { recursive: true })
-        if (!existsSync(join(dir, 'package.json'))) {
-          initProfile(dir, (PROFILE_TEMPLATES.web as ProfileTemplate).bundles)
-        }
-      }, { waitMs: 120000 })
-      return 0
-    } catch (error) {
-      process.stderr.write(`dsh: ${String(error)}\n`)
-      return 1
-    }
-  }
   if (profile === 'desktop') {
     try { requireDesktopProfile(resolveProfileDir(profile)) } catch (error) {
       process.stderr.write(`dsh: ${String(error)}\n`)

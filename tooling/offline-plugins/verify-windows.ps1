@@ -2,13 +2,11 @@ param([Parameter(Mandatory=$true)][string]$Bundle, [Parameter(Mandatory=$true)][
 $ErrorActionPreference = 'Stop'
 $Bundle = (Resolve-Path $Bundle).Path
 $dest = Join-Path $env:RUNNER_TEMP 'njcb-offline-installed'
-# Keep both installation and plugin verification in an isolated profile,
-# including when the optional installer preinstall step is enabled.
-$env:DSH_HOME = Join-Path $env:RUNNER_TEMP 'njcb-offline-empty-home'
-$profileDir = Join-Path $env:DSH_HOME 'profiles\desktop'
 $setup = Start-Process (Resolve-Path $Installer).Path -ArgumentList "/S /D=$dest" -Wait -PassThru
 if ($setup.ExitCode -ne 0) { throw "Installer failed: $($setup.ExitCode)" }
 $exe = Join-Path $dest 'njcb harness.exe'
+$env:DSH_HOME = Join-Path $env:RUNNER_TEMP 'njcb-offline-empty-home'
+$profileDir = Join-Path $env:DSH_HOME 'profiles\desktop'
 $env:DO_NOT_TRACK = '1'
 $env:DSH_TELEMETRY_DISABLED = '1'
 $env:PNPM_HOME = Join-Path $env:RUNNER_TEMP 'njcb-empty-pnpm-home'

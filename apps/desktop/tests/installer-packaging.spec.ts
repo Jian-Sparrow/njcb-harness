@@ -129,25 +129,6 @@ describe('installer preparation preserves application dependencies', () => {
     }
   })
 
-  it.each([undefined, 'false', 'true'])('matches Windows plugin resources and installer code to the preinstall flag (%s)', async (flag) => {
-    const { createElectronBuilderConfig } = await import('../scripts/electron-builder-config.mjs')
-    const config = createElectronBuilderConfig({
-      DSH_DESKTOP_APP_ID: 'com.njcb.harness',
-      DSH_DESKTOP_AUTO_UPDATE_ENV: 'test',
-      DSH_DESKTOP_MANDATORY_UPDATE_MODE: 'managed',
-      DSH_DESKTOP_UNSIGNED: '1',
-      NJCB_PREINSTALL_PLUGINS: flag,
-      DSH_NJCB_PREINSTALL_PAYLOAD: join(tmpdir(), 'staged-plugins'),
-    }, 'win32', 'x64')
-    const enabled = flag === 'true'
-    expect(config.extraResources.some(resource => resource.to === 'njcb-preinstall')).toBe(enabled)
-    write.mockClear()
-    await config.beforeBuild()
-    const directive = expect.stringContaining('!define NJCB_PREINSTALL_PLUGINS')
-    if (enabled) expect(write).toHaveBeenCalledWith(expect.any(String), directive, 'utf8')
-    else expect(write).not.toHaveBeenCalledWith(expect.any(String), directive, 'utf8')
-  })
-
   it('names unsigned Windows artifacts so they cannot pass for release builds', async () => {
     const { createElectronBuilderConfig } = await import('../scripts/electron-builder-config.mjs')
     const config = createElectronBuilderConfig({
