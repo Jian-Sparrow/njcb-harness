@@ -47,7 +47,9 @@ export function desktopTargetBuildPaths(target, environment = process.env) {
   if (!cacheRoot.trim() || !isAbsolute(cacheRoot) || cacheRoot.includes('\0')) {
     throw new Error('desktop package: DSH_DESKTOP_PACKAGE_CACHE_DIR must be a nonempty absolute directory')
   }
-  const root = join(BUILD_ROOT, 'targets', target)
+  // UOS uses Linux x64 binaries but owns its prepared runtime and installer staging tree.
+  const uos = target === 'linux-x64' && environment.DSH_DESKTOP_UOS === '1'
+  const root = join(BUILD_ROOT, 'targets', uos ? 'uos-amd64' : target)
   const packed = join(root, 'packed')
   return {
     root,

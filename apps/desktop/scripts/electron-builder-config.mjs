@@ -68,6 +68,7 @@ export function createElectronBuilderConfig(
   if (skipNotarization && (unsigned || resolvedPlatform !== 'darwin')) throw new Error('Skipping notarization requires a signed macOS build')
   const packagesMacOS = targetPlatform === 'darwin' || (targetPlatform === undefined && hostPlatform === 'darwin')
   const packagesWindows = resolvedPlatform === 'win32'
+  const packagesUos = resolvedPlatform === 'linux' && resolvedArch === 'x64' && env.DSH_DESKTOP_UOS === '1'
   let policy
   if (packagesWindows) policy = resolveWindowsPackagePolicy(env, unsigned)
   else if (!unsigned) policy = resolveDesktopPolicyEnvironment(env)
@@ -122,6 +123,7 @@ export function createElectronBuilderConfig(
     protocols: [{ name: 'njcb harness', schemes: ['dsh'] }],
     extraMetadata: {
       dshDesktopAppId: appId,
+      ...(packagesUos ? { desktopName: 'njcb-harness.desktop' } : {}),
       dshDesktopUpdateChannel: update?.channel ?? resolveDesktopUpdateChannel(env),
       ...(policy === undefined ? {} : { dshMandatoryUpdatePolicy: policy }),
       ...buildVersion === productVersion ? {} : { version: buildVersion },
@@ -172,7 +174,11 @@ export function createElectronBuilderConfig(
     ],
     asarUnpack: unpack,
     extraResources: [
-      { from: buildPaths.runtime, to: 'runtime' },
+      {
+        from: buildPaths.runtime, to: 'runtime',
+        // UOS uses the POSIX Node wrapper and command manager only.
+        ...(packagesUos ? { filter: ['**/*', '!bin/node.cmd', '!cli/command-path.ps1'] } : {}),
+      },
       { from: fileURLToPath(new URL('../resources/icon-windows.png', import.meta.url)), to: 'icon.png' },
       // Windows tray bitmaps; macOS keeps the Dock and ships no menu bar icon.
       ...(packagesWindows ? [{ from: fileURLToPath(new URL('../resources/tray-windows.ico', import.meta.url)), to: 'tray.ico' }] : []),
@@ -272,7 +278,8 @@ export function createElectronBuilderConfig(
       executableName: 'njcb-harness',
       executableArgs: [],
       icon: fileURLToPath(new URL('../resources/icon-windows.png', import.meta.url)),
-      category: 'Development',
+      category: packagesUos ? 'Office' : 'Development',
+      ...(packagesUos ? { syncDesktopName: true } : {}),
       target: ['AppImage'],
     },
     nsis: {

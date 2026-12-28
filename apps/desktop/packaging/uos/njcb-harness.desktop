@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=NJCB Harness
+Comment=NJCB Harness desktop
+Comment[zh_CN]=NJCB Harness 智能助手
+Exec=/opt/njcb-harness/njcb-harness %U
+Icon=njcb-harness
+Terminal=false
+Categories=Office;
+MimeType=x-scheme-handler/dsh;
+StartupWMClass=njcb-harness
+StartupNotify=true
