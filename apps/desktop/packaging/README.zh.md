@@ -34,7 +34,9 @@ description: "在本地或 Windows、macOS 或 Linux 的 GitHub Actions 工作�
 
 安装锁定依赖后，从仓库根目录运行本地命令。本地构建使用平台命令，已注册的自托管 runner 使用对应平台的 Actions。test/production 部署与 signed/unsigned 模式分别选择。任何 Windows 签名构建或共享 runner 使用前，先阅读 [Windows 签名与 runner 运维](../windows-signing/README.zh.md#trust-and-isolation)。安装与打包分开进行；[发布](../publishing/README.zh.md)还需要单独的显式操作。
 
-为统信 UOS 20（1070）amd64 制作 NJCB Harness 时，使用独立的 Linux x64 Git 工作目录。准备仓库指定版本的 Node.js 与 pnpm、Bash、Git、tar、zip、C 编译器（`cc`）、与 Node.js 同目录树的开发头文件及支持 `--root-owner-group` 的 `dpkg-deb`。运行 `pnpm install --frozen-lockfile` 和 `pnpm run package:desktop:uos:x64:check` 检查构建机。在目标终端以普通桌面账号运行 [check-uos.sh](uos/check-uos.sh)，参照[安装说明](uos/INSTALL.zh-CN.txt)操作。
+为统信 UOS 20（1070）amd64 制作 NJCB Harness 时，在 GitHub 打开 **Actions → [njcb harness UOS x64](../../../.github/workflows/njcb-uos.yml) → Run workflow**，选择 `njcb-main` 分支并手动运行。工作流在 GitHub 托管的 Linux 构建机上构建一次。在 **Artifacts** 中，安装选文件名含 `deb` 的 ZIP，试用选含 `appimage` 的 ZIP。每个压缩包都附带独立的校验清单、终端检测脚本和安装说明。运行摘要列出 ZIP 文件的校验值，两份下载均保留 14 天。
+
+本地构建统信版时，使用独立的 Linux x64 Git 工作目录。准备仓库指定版本的 Node.js 与 pnpm、Bash、Git、tar、zip、C 编译器（`cc`）、与 Node.js 同目录树的开发头文件及支持 `--root-owner-group` 的 `dpkg-deb`。运行 `pnpm install --frozen-lockfile` 和 `pnpm run package:desktop:uos:x64:check` 检查构建机。在目标终端以普通桌面账号运行 [check-uos.sh](uos/check-uos.sh)，参照[安装说明](uos/INSTALL.zh-CN.txt)操作。
 
 使用 `pnpm run package:desktop:uos:x64:local` 制作试用 AppImage，或用 `pnpm run package:desktop:uos:x64` 制作采用 xz 压缩的 DEB。两条命令均支持 `--build-version <version>`，复用 Linux x64 本地构建和运行时校验，暂存目录为 `apps/desktop/.desktop-build/targets/uos-amd64/`。DEB 版本号将预发布标记前的首个连字符转换为 `~`，确保升级顺序正确。安装目录为 `/opt/njcb-harness`，同时注册桌面菜单、`dsh://` 协议及 `/usr/bin/njcb-harness` 链接。软件包不授予 setuid 权限。推广前确认 Chromium 沙箱支持并测试受限工具执行。
 
