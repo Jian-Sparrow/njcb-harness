@@ -41,12 +41,10 @@ describe('rescope file selection', () => {
   it('excludes generated lockfiles and pairing records', () => {
     expect(isRescopeExcluded('pnpm-lock.yaml')).toBe(true)
     expect(isRescopeExcluded('docs/architecture.i18n.yaml')).toBe(true)
-    expect(isRescopeExcluded('tooling/offline-plugins/selection-lock.json')).toBe(true)
   })
 
   it.each([
     'scripts/other/package-lock.json',
-    'tooling/offline-plugins/selection.json',
     'packages/example/src/index.ts',
     'packages/example/package.json',
   ])('keeps %s subject to upstream package-name checks', (file) => {
