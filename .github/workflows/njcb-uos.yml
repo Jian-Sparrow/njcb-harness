@@ -1,13 +1,20 @@
 name: njcb harness UOS x64
+run-name: NJCB UOS x64 · ${{ github.ref_name }} · ${{ github.event_name }}
 
 on:
   workflow_dispatch:
+  push:
+    branches: [njcb-main, preview]
 
 permissions:
   contents: read
 
+env:
+  DSH_LEGACY_TYPESCRIPT_COMPILER: ${{ vars.DSH_LEGACY_TYPESCRIPT_COMPILER }}
+
 jobs:
   installer:
+    if: github.event.deleted != true && (github.ref == 'refs/heads/njcb-main' || github.ref == 'refs/heads/preview')
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     env:
