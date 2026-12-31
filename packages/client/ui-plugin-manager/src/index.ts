@@ -4,7 +4,9 @@ import type { Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
 import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
 import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
-import { INTERNAL_NPM_REGISTRY } from '@deepseek-ai/dsh-plugin-manager/registry'
+
+/** Company npm registry probed by the installation dialog. */
+const COMPANY_NPM_REGISTRY = 'http://132.1.96.62:8861/npm/'
 
 declare module '@deepseek-ai/cordis' {
   interface Context {
@@ -22,7 +24,7 @@ export interface Config {
   registryProbeCacheTtlMs: number
 }
 
-  /** Probes the company registry response on the Host; the Client owns the initial selection. */
+/** Probes the company registry response on the Host; the Client owns the initial selection. */
 export default class PluginRegistryProbe extends TypertRemoteService {
   static Config: z<Partial<Config>, Config> = z.object({
     registryProbeEnabled: z.boolean().default(true),
@@ -60,7 +62,7 @@ export default class PluginRegistryProbe extends TypertRemoteService {
   private async probe(): Promise<string | null> {
     const finished = new AbortController()
     const signal = AbortSignal.any([this.lifetime.signal, finished.signal, AbortSignal.timeout(this.config.registryProbeTimeoutMs)])
-    const registryUrl = new URL(INTERNAL_NPM_REGISTRY).href
+    const registryUrl = new URL(COMPANY_NPM_REGISTRY).href
     const requests = [`${registryUrl}-/ping`].map(async endpoint => ({
       registry: registryUrl,
       response: await fetch(endpoint, { signal, redirect: 'error' }),

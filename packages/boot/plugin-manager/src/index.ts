@@ -327,7 +327,7 @@ declare module '@deepseek-ai/cordis' {
 /** Manage profile files and apply their declared reload lifecycle. */
 export class PluginManager extends TypertRemoteService {
   static inject = ['loader', 'profileContext']
-  static Config: z<Config> = z.object({
+  static Config: z<Config, Required<Config>> = z.object({
     pnpmCommand: z.string().default('pnpm'),
     outputBytes: z.number().step(1).min(1).default(16384),
     lockWaitMs: z.number().step(1).min(0).default(120000),
