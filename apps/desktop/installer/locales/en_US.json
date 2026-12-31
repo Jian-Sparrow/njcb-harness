@@ -44,7 +44,13 @@
     "INSTALLER_UNINSTALL_UNSAFE": "The removal scope could not be verified. No deletion was started.",
     "INSTALLER_UNINSTALL_UNKNOWN": "A cleanup operation did not return a complete result. Further cleanup was stopped.",
     "INSTALLER_UNINSTALL_BLOCKED": "This file could not be deleted. Close programs that may be using it, check access permissions, and retry.",
-    "INSTALLER_UNINSTALL_COMPLETE": "Uninstall completed"
+    "INSTALLER_UNINSTALL_COMPLETE": "Uninstall completed",
+    "INSTALLER_PLUGINS_TITLE": "Optional plugins — install from the intranet registry on first launch",
+    "INSTALLER_PLUGINS_HINT": "We recommend installing dshmarket automatically. Install other recommended plugins as needed.",
+    "INSTALLER_PLUGIN_MARKET": "dshmarket — Plugin market to discover and install plugins",
+    "INSTALLER_PLUGIN_KB": "kb-config — Configure the enterprise knowledge base",
+    "INSTALLER_PLUGIN_SKILLHUB": "skillhub-plugin — Skill marketplace",
+    "INSTALLER_PLUGINS_WRITE_FAILED": "The plugin selection could not be saved. You can install plugins later from the app."
   },
   "uninstaller": {
     "welcome": "Welcome",

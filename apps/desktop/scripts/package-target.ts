@@ -1,14 +1,14 @@
 /** Build one release target with matching Electron and dsh architecture. */
 
 import { spawn } from 'node:child_process'
-import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 import { join, resolve } from 'node:path'
 import {
   desktopBuildRecordFilename,
   resolveDesktopAutoUpdateConfig,
 } from '@deepseek-ai/dsh-desktop-publisher/desktop-auto-update-environment.mjs'
-import { desktopArtifactOutput, desktopTargetBuildPaths, type DesktopBuildTarget } from './desktop-build-paths.mjs'
+import { desktopArtifactOutput, desktopBuildRoot, desktopTargetBuildPaths, type DesktopBuildTarget } from './desktop-build-paths.mjs'
 import { packageMacOSArtifacts, type DesktopPrepackagedArtifact } from './package-macos.ts'
 import { loadDesktopPackageEnvironment, localUnsignedPackageEnvironment, validateDesktopPackageEnvironment } from './desktop-package-environment.mjs'
 import { createPackagingRun, recordPackagingEvent } from './packaging-run.mjs'
@@ -375,10 +375,10 @@ async function main(): Promise<void> {
     return
   }
   process.stdout.write(`desktop package: ${target.name} builds ${buildVersion}${buildVersion === productVersion ? '' : ` for product version ${productVersion}`}\n`)
-  const packaged = readDesktopBuildCommit(REPOSITORY_ROOT)
+  const packaged = resolveDesktopBuildCommit(process.env) ?? readDesktopBuildCommit(REPOSITORY_ROOT)
   Object.assign(environment, desktopBuildCommitEnvironment(packaged))
   const secrets = Object.entries(environment).filter(([name]) => /KEY|SECRET|TOKEN|PASSWORD|APPLE_ID/iu.test(name)).map(([, value]) => value ?? '')
-  const run = createPackagingRun(join(APP_ROOT, '.desktop-build', 'packaging-runs'), {
+  const run = createPackagingRun(join(desktopBuildRoot(environment), 'packaging-runs'), {
     target: target.name, unsigned: invocation.unsigned, skipNotarization: invocation.skipNotarization,
     directory: invocation.directory, prepareOnly: invocation.prepareOnly,
     version: buildVersion, productVersion, node: process.version,
@@ -391,7 +391,9 @@ async function main(): Promise<void> {
   let success = false
   try {
     await packagingStep(run.directory, 'configuration', async () => { validateDesktopPackageEnvironment(environment, target, invocation) }, secrets)
-    await packagingStep(run.directory, 'toolchain', () => requireDesktopToolchain(target.platform, toolchainEnv), secrets)
+    await packagingStep(run.directory, 'toolchain', () => environment.DSH_DESKTOP_SKIP_TOOLCHAIN_PREFLIGHT === '1'
+      ? Promise.resolve()
+      : requireDesktopToolchain(target.platform, toolchainEnv), secrets)
     if (target.platform === 'darwin') {
       const settings = resolveMacOSPackageSettings(environment)
       recordPackagingEvent(run.directory, { type: 'macos-settings', packConcurrency: settings.packConcurrency, zipCompressionLevel: settings.zipCompressionLevel,
@@ -493,8 +495,12 @@ export async function packageTarget(
     })
   }
   // Desktop consumes target-specific helpers, not the build host's source helper.
-  await execute(invocation.unsigned ? ['run', 'build', '--profile', 'local'] : ['run', 'build:official'],
-    { ...buildEnv, DSH_SKIP_CUA_HELPER_BUILD: '1' }, REPOSITORY_ROOT)
+  if (process.env.DSH_DESKTOP_SKIP_ROOT_BUILD === '1') {
+    process.stdout.write('desktop package: reusing existing build artifacts (DSH_DESKTOP_SKIP_ROOT_BUILD=1)\n')
+  } else {
+    await execute(invocation.unsigned ? ['run', 'build', '--profile', 'local'] : ['run', 'build:official'],
+      { ...buildEnv, DSH_SKIP_CUA_HELPER_BUILD: '1' }, REPOSITORY_ROOT)
+  }
   if (target.platform === 'darwin' || target.platform === 'win32') await execute(['run', 'build:native', '--arch', target.arch], buildEnv)
   let preparationFailure: { error: unknown } | undefined
   const executePreparation = async (args: readonly string[], env: NodeJS.ProcessEnv, cwd?: string): Promise<void> => {
@@ -514,15 +520,27 @@ export async function packageTarget(
       const provider = 'packages/computer-use/cua-windows'
       // The package ships every helper under this directory, so a helper left for another CPU goes too.
       clearHelperOutput(join(REPOSITORY_ROOT, provider, 'native/bin'), 'dsh-cua-windows.exe')
-      const script = `build:native:${target.arch}`
-      await executePreparation(['--dir', provider, 'run', script], buildEnv, REPOSITORY_ROOT)
+      const localHelper = environment.DSH_DESKTOP_LOCAL_CUA_HELPER_DIR
+      if (localHelper === undefined || localHelper === '') {
+        const script = `build:native:${target.arch}`
+        await executePreparation(['--dir', provider, 'run', script], buildEnv, REPOSITORY_ROOT)
+      } else {
+        const destination = join(REPOSITORY_ROOT, provider, 'native/bin', `win-${target.arch}`)
+        mkdirSync(destination, { recursive: true })
+        cpSync(localHelper, destination, { recursive: true })
+      }
     })
     await packagingStep(run?.directory, 'windows:app-cast-helper', async () => {
       const provider = 'packages/computer-use/app-cast'
       clearHelperOutput(join(REPOSITORY_ROOT, provider, 'native/bin'), 'dsh-app-cast-helper.exe')
-      await executePreparation(['--dir', provider, 'run', 'build:native', '--arch', target.arch,
-        '--output-directory', `../cua-windows/native/bin/win-${target.arch}`],
-      nativeBuildEnvironment(target.arch, buildEnv), REPOSITORY_ROOT)
+      const localHelper = environment.DSH_DESKTOP_LOCAL_APP_CAST_HELPER_DIR
+      if (localHelper === undefined || localHelper === '') {
+        await executePreparation(['--dir', provider, 'run', 'build:native', '--arch', target.arch,
+          '--output-directory', `../cua-windows/native/bin/win-${target.arch}`],
+        nativeBuildEnvironment(target.arch, buildEnv), REPOSITORY_ROOT)
+      } else {
+        cpSync(localHelper, join(REPOSITORY_ROOT, 'packages/computer-use/cua-windows/native/bin', `win-${target.arch}`), { recursive: true })
+      }
     })
   }
   const pack = async (): Promise<void> => {

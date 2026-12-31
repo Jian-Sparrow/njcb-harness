@@ -13,6 +13,19 @@ const TARGETS = /** @type {const} */ ({
 })
 
 /**
+ * Return the directory that owns mutable Desktop build output.
+ * @param {NodeJS.ProcessEnv} environment - Packaging environment with an optional absolute build directory.
+ * @returns {string} Absolute build directory.
+ */
+export function desktopBuildRoot(environment = process.env) {
+  const root = environment.DSH_DESKTOP_BUILD_ROOT ?? BUILD_ROOT
+  if (!root.trim() || !isAbsolute(root) || root.includes('\0')) {
+    throw new Error('desktop build paths: DSH_DESKTOP_BUILD_ROOT must be a nonempty absolute directory')
+  }
+  return root
+}
+
+/**
  * Resolve the fixed build target selected by a packaging environment.
  * @param {NodeJS.ProcessEnv} env - Packaging environment.
  * @param {NodeJS.Platform} hostPlatform - Build-host platform used when no target override exists.
@@ -52,7 +65,7 @@ export function desktopTargetBuildPaths(target, environment = process.env) {
   }
   // UOS uses Linux x64 binaries but owns its prepared runtime and installer staging tree.
   const uos = target === 'linux-x64' && environment.DSH_DESKTOP_UOS === '1'
-  const root = join(BUILD_ROOT, 'targets', uos ? 'uos-amd64' : target)
+  const root = join(desktopBuildRoot(environment), 'targets', uos ? 'uos-amd64' : target)
   const packed = join(root, 'packed')
   return {
     root,

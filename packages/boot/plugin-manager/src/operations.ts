@@ -16,6 +16,7 @@ import { scrubbedParentEnv } from '@deepseek-ai/dsh-subprocess'
 import { parseInstallSpec } from './install-spec.ts'
 import { awaitTreeGone, leadsOwnGroup, treeAlive, type RunTree } from './run-tree.ts'
 import { incompatiblePlugin } from './failure.ts'
+import { INTERNAL_NPM_REGISTRY, NPMMIRROR_REGISTRY, OFFICIAL_NPM_REGISTRY, normalizeRegistry } from './registry.ts'
 import type { IncompatiblePlugin, PackageResult, Registry } from './types.ts'
 export { setProfileVersionExemption, readProfileVersionExemptions } from '@deepseek-ai/dsh-app-boot'
 
@@ -646,7 +647,9 @@ export interface PackageViewOptions {
  * as `pnpm config get registry` resolves them.
  * @param dir Profile directory.
  * @param options The pnpm executable and the time bound.
- * @returns The registry URL as pnpm printed it, or null when pnpm did not answer with one.
+ * Public npm default and mirror URLs are mapped to the company registry so an unmodified profile never sends a
+ * package request to the public internet. Other explicitly configured private registries are preserved.
+ * @returns The effective registry URL, or null when pnpm did not answer with one.
  */
 export async function readProfileRegistry(
   dir: string, options: { command?: string; args?: readonly string[]; env?: Readonly<Record<string, string>>; timeoutMs: number },
@@ -656,7 +659,9 @@ export async function readProfileRegistry(
   })
   // The registry is the last line: pnpm may print a notice before it.
   const answer = result.exitCode === 0 ? result.stdout.trim().replace(/^[\s\S]*\n/, '').trim() : ''
-  return /^https?:\/\/\S+$/.test(answer) ? answer : null
+  if (!/^https?:\/\/\S+$/.test(answer)) return null
+  const normalized = normalizeRegistry(answer)
+  return normalized === OFFICIAL_NPM_REGISTRY || normalized === NPMMIRROR_REGISTRY ? INTERNAL_NPM_REGISTRY : normalized
 }
 
 /**

@@ -44,7 +44,13 @@
     "INSTALLER_UNINSTALL_UNSAFE": "Não foi possível verificar o escopo da exclusão. Nenhuma exclusão foi iniciada.",
     "INSTALLER_UNINSTALL_UNKNOWN": "Uma operação de limpeza não retornou um resultado completo. As etapas seguintes foram interrompidas.",
     "INSTALLER_UNINSTALL_BLOCKED": "Não foi possível excluir este arquivo. Feche programas que possam estar usando-o, verifique as permissões e tente novamente.",
-    "INSTALLER_UNINSTALL_COMPLETE": "Desinstalação concluída"
+    "INSTALLER_UNINSTALL_COMPLETE": "Desinstalação concluída",
+    "INSTALLER_PLUGINS_TITLE": "Plug-ins opcionais (instalação automática na primeira inicialização)",
+    "INSTALLER_PLUGINS_HINT": "Recomendamos instalar o dshmarket automaticamente. Instale os outros plugins recomendados conforme necessário.",
+    "INSTALLER_PLUGIN_MARKET": "dshmarket — Loja para descobrir e instalar plugins",
+    "INSTALLER_PLUGIN_KB": "kb-config — Configure a pesquisa na base de conhecimento",
+    "INSTALLER_PLUGIN_SKILLHUB": "skillhub-plugin — Mercado de habilidades",
+    "INSTALLER_PLUGINS_WRITE_FAILED": "Não foi possível salvar a seleção de plugins. Você pode instalá-los mais tarde no aplicativo."
   },
   "uninstaller": {
     "welcome": "Bem-vindo",

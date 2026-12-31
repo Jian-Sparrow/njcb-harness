@@ -648,6 +648,9 @@ importers:
       node-addon-require-builtin:
         specifier: ^0.1.10
         version: 0.1.10
+      njcb-auto-init:
+        specifier: workspace:*
+        version: link:../desktop/njcb/auto-init
     devDependencies:
       '@agentclientprotocol/sdk':
         specifier: 1.4.0
@@ -1144,6 +1147,8 @@ importers:
       tsx:
         specifier: ^4.22.4
         version: 4.23.13
+
+  apps/desktop/njcb/auto-init: {}
 
   apps/web:
     dependencies:

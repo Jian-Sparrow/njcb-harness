@@ -165,7 +165,7 @@ async function main(): Promise<void> {
       if (targetName === 'linux-x64') {
         await downloadRuntimeNpmPackage({
           name: '@janhapke/sharp-electron', version: '0.35.4-electron.1',
-          url: 'https://registry.npmjs.org/@janhapke/sharp-electron/-/sharp-electron-0.35.4-electron.1.tgz',
+          url: new URL('@janhapke/sharp-electron/-/sharp-electron-0.35.4-electron.1.tgz', resolveNpmRegistry(process.env)).href,
           integrity: 'sha512-a8G1T2Cs+SND8Be61gJspHNoUXXVQujbfnHr1+a6IxsPgDNSId58LjiL+HMPg0pCxyMY7aC8U/INRWRp7G7RXQ==',
         }, join(DSH_OUTPUT_ROOT, 'node_modules', 'sharp'), BUILD_PATHS.downloads)
       }

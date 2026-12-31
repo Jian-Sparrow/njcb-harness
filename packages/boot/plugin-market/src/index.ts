@@ -87,8 +87,8 @@ function causeChainOf(error: unknown, depth = 0): string {
 /** The Fetch route serving images beside detail documents. */
 const DETAIL_FILE_PATH = '/api/plugin-market/detail-file'
 
-/** Registries whose packages the public npm file CDNs serve. */
-const PUBLIC_REGISTRIES = new Set(['registry.npmjs.org', 'registry.npmmirror.com'])
+/** Registries whose packages the configured npm detail file source serves. */
+const PUBLIC_REGISTRIES = new Set(['registry.npmjs.org', 'registry.npmmirror.com', '132.1.96.62:8861'])
 
 /** Largest page `search` returns. */
 const MAX_LIMIT = 100

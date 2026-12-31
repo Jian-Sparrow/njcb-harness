@@ -12,7 +12,7 @@ export const MACOS_TEAM_ID_ENV = 'DSH_DESKTOP_MACOS_TEAM_ID'
 /** Environment variable that selects the npm registry used for the bundled runtime install. */
 export const NPM_REGISTRY_ENV = 'DSH_DESKTOP_NPM_REGISTRY'
 
-const DEFAULT_NPM_REGISTRY = 'https://registry.npmjs.org/'
+const DEFAULT_NPM_REGISTRY = 'http://132.1.96.62:8861/npm/'
 
 const APPLE_API_KEY_ENV = 'APPLE_API_KEY'
 const APPLE_API_KEY_ID_ENV = 'APPLE_API_KEY_ID'
@@ -40,19 +40,19 @@ function requireEnvironmentValue(env, name) {
 /**
  * Resolve the npm registry used to materialize the bundled runtime and its external dependencies.
  * @param {NodeJS.ProcessEnv} env - Packaging environment.
- * @returns {string} Registry origin; the public registry unless a local mirror is configured.
+ * @returns {string} Registry URL; the company registry unless another is configured.
  */
 export function resolveNpmRegistry(env) {
   const configured = env[NPM_REGISTRY_ENV]?.trim() ?? ''
   if (configured === '') return DEFAULT_NPM_REGISTRY
   let url
   try { url = new URL(configured) }
-  catch { throw new Error(`desktop release environment: ${NPM_REGISTRY_ENV} must be an HTTPS origin`) }
-  if (url.protocol !== 'https:' || url.username !== '' || url.password !== '' || url.search !== '' || url.hash !== ''
-    || (url.pathname !== '/' && url.pathname !== '')) {
-    throw new Error(`desktop release environment: ${NPM_REGISTRY_ENV} must be an HTTPS origin without credentials, path, query, or fragment`)
+  catch { throw new Error(`desktop release environment: ${NPM_REGISTRY_ENV} must be an http(s) URL`) }
+  if ((url.protocol !== 'https:' && url.protocol !== 'http:') || url.username !== '' || url.password !== '' || url.search !== '' || url.hash !== '') {
+    throw new Error(`desktop release environment: ${NPM_REGISTRY_ENV} must be an http(s) URL without credentials, query, or fragment`)
   }
-  return url.origin
+  if (!url.pathname.endsWith('/')) url.pathname += '/'
+  return url.href
 }
 
 /**

@@ -44,7 +44,13 @@
     "INSTALLER_UNINSTALL_UNSAFE": "无法确认删除范围，本次操作未开始删除。",
     "INSTALLER_UNINSTALL_UNKNOWN": "清理操作未返回完整结果，后续清理已停止。",
     "INSTALLER_UNINSTALL_BLOCKED": "无法删除以下文件。请关闭可能使用该文件的程序，检查访问权限后重试。",
-    "INSTALLER_UNINSTALL_COMPLETE": "卸载已完成"
+    "INSTALLER_UNINSTALL_COMPLETE": "卸载已完成",
+    "INSTALLER_PLUGINS_TITLE": "可选插件（首次启动时从内网源自动安装）",
+    "INSTALLER_PLUGINS_HINT": "推荐自动安装dshmarket，其余推荐插件可根据需求安装",
+    "INSTALLER_PLUGIN_MARKET": "dshmarket — 插件市场：发现、安装和管理插件",
+    "INSTALLER_PLUGIN_KB": "kb-config — 配置企业知识库检索服务",
+    "INSTALLER_PLUGIN_SKILLHUB": "skillhub-plugin — 技能市场",
+    "INSTALLER_PLUGINS_WRITE_FAILED": "未能保存插件选择，安装完成后可在应用内安装插件。"
   },
   "uninstaller": {
     "welcome": "欢迎",

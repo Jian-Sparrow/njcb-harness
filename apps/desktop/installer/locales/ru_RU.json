@@ -44,7 +44,13 @@
     "INSTALLER_UNINSTALL_UNSAFE": "Не удалось проверить область удаления. Удаление не начато.",
     "INSTALLER_UNINSTALL_UNKNOWN": "Операция очистки не вернула полный результат. Дальнейшая очистка остановлена.",
     "INSTALLER_UNINSTALL_BLOCKED": "Не удалось удалить этот файл. Закройте программы, которые могут его использовать, проверьте права доступа и повторите попытку.",
-    "INSTALLER_UNINSTALL_COMPLETE": "Удаление завершено"
+    "INSTALLER_UNINSTALL_COMPLETE": "Удаление завершено",
+    "INSTALLER_PLUGINS_TITLE": "Дополнительные плагины (автоустановка при первом запуске)",
+    "INSTALLER_PLUGINS_HINT": "Рекомендуем автоматически установить dshmarket. Остальные рекомендуемые плагины можно установить по необходимости.",
+    "INSTALLER_PLUGIN_MARKET": "dshmarket — Магазин для поиска и установки плагинов",
+    "INSTALLER_PLUGIN_KB": "kb-config — Настройка поиска в корпоративной базе знаний",
+    "INSTALLER_PLUGIN_SKILLHUB": "skillhub-plugin — Маркетплейс навыков",
+    "INSTALLER_PLUGINS_WRITE_FAILED": "Не удалось сохранить выбор плагинов. Их можно установить позже в приложении."
   },
   "uninstaller": {
     "welcome": "Вас приветствует мастер удаления",
