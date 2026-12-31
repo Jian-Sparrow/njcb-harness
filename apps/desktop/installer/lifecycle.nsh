@@ -42,6 +42,14 @@ Function InstallerWelcome
     Call InstallerCreate
 FunctionEnd
 
+Function InstallerPlugins
+    ${If} ${isUpdated}
+        Abort
+    ${EndIf}
+    StrCpy $InstallerPhase "plugins"
+    Call InstallerCreate
+FunctionEnd
+
 Function InstallerBeforeInstall
     SetAutoClose true
     Call InstallerPreflight

@@ -1,10 +1,11 @@
 /** Desktop resource locations and signing-aware verification for the shared runtime builder. */
 
-import { readFileSync } from 'node:fs'
+import { cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { preparePrimaryRuntime as preparePayload, smokePrimaryRuntime as smokePayload } from '../../../scripts/primary-runtime/prepare.ts'
-import { parsePrimaryRuntime, workspaceDependencyPaths } from '../../../packages/skill/tool-workspace-dependencies/src/index.ts'
-import { resolveDesktopBuildTarget, resolveDesktopTargetBuildPaths } from './desktop-build-paths.mjs'
+import lock from '../../../scripts/primary-runtime/lock.json' with { type: 'json' }
+import { preparePrimaryRuntime as preparePayload, primaryRuntimePayloadDigest, smokePrimaryRuntime as smokePayload } from '../../../scripts/primary-runtime/prepare.ts'
+import { parsePrimaryRuntime, type PrimaryRuntimeManifest, workspaceDependencyPaths } from '../../../packages/skill/tool-workspace-dependencies/src/index.ts'
+import { desktopTargetPlatform, resolveDesktopBuildTarget, resolveDesktopTargetBuildPaths } from './desktop-build-paths.mjs'
 import { scrubWindowsSigningEnvironment } from './windows-sign.mjs'
 
 /**
@@ -15,7 +16,25 @@ import { scrubWindowsSigningEnvironment } from './windows-sign.mjs'
 export async function preparePrimaryRuntime(options: { deferSmoke?: boolean } = {}): Promise<void> {
   const paths = resolveDesktopTargetBuildPaths()
   const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string }
-  await preparePayload({ target: resolveDesktopBuildTarget(), output: paths.runtime, cache: paths.downloads, version })
+  const target = resolveDesktopBuildTarget()
+  const localRuntime = process.env.DSH_DESKTOP_LOCAL_PRIMARY_RUNTIME_DIR
+  if (localRuntime !== undefined) {
+    const source: unknown = JSON.parse(readFileSync(join(localRuntime, 'runtime.json'), 'utf8'))
+    const manifest = parsePrimaryRuntime(source)
+    const expectedPlatform = desktopTargetPlatform(target)
+    const payloadDigest = primaryRuntimePayloadDigest(target, lock, manifest.pnpm)
+    if (manifest.platform !== expectedPlatform.platform || manifest.arch !== expectedPlatform.arch
+      || manifest.node !== lock.nodeVersion || manifest.python !== lock.pythonVersion || manifest.payloadDigest !== payloadDigest) {
+      throw new Error('primary runtime: local payload does not match the locked target and versions')
+    }
+    const destination = join(paths.runtime, 'primary-runtime')
+    rmSync(destination, { recursive: true, force: true })
+    cpSync(localRuntime, destination, { recursive: true })
+    const replacement: PrimaryRuntimeManifest = { ...manifest, desktopVersion: version, payloadDigest }
+    writeFileSync(join(destination, 'runtime.json'), `${JSON.stringify(replacement, undefined, 2)}\n`)
+  } else {
+    await preparePayload({ target, output: paths.runtime, cache: paths.downloads, version })
+  }
   if (!options.deferSmoke) smokePrimaryRuntime(join(paths.runtime, 'primary-runtime'))
 }
 

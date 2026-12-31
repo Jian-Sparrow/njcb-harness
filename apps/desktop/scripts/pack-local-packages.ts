@@ -1,6 +1,7 @@
 /** Stage local-branded DSH packages for unsigned Desktop builds without a publication record. */
 
-import { resolve } from 'node:path'
+import { execFileSync } from 'node:child_process'
+import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import {
   readClientBuildRecord,
@@ -22,7 +23,20 @@ async function main(): Promise<void> {
   readClientBuildRecord(root, environment)
   const destination = resolve(root, values.out)
   const packed = await packFamilyMembers(root, releaseFamily('dsh'), destination, concurrency)
-  console.log(`desktop local pack: ${String(packed.length)} tarball(s) in ${destination}`)
+  execFileSync(process.execPath, [
+    join(root, 'node_modules/pnpm/bin/pnpm.cjs'),
+    '--dir',
+    join(root, 'apps/desktop/njcb/auto-init'),
+    'pack',
+    '--pack-destination',
+    destination,
+    '--reporter=silent',
+  ], {
+    cwd: root,
+    env: { ...process.env, npm_config_verify_deps_before_run: 'false' },
+    stdio: 'inherit',
+  })
+  console.log(`desktop local pack: ${String(packed.length + 1)} tarball(s) in ${destination}`)
 }
 
 await main()

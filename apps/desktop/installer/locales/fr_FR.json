@@ -44,7 +44,13 @@
     "INSTALLER_UNINSTALL_UNSAFE": "Le périmètre de suppression n’a pas pu être vérifié. Aucune suppression n’a commencé.",
     "INSTALLER_UNINSTALL_UNKNOWN": "Une opération de nettoyage n’a pas renvoyé de résultat complet. Les opérations suivantes ont été arrêtées.",
     "INSTALLER_UNINSTALL_BLOCKED": "Ce fichier n’a pas pu être supprimé. Fermez les programmes susceptibles de l’utiliser, vérifiez les droits d’accès et réessayez.",
-    "INSTALLER_UNINSTALL_COMPLETE": "Désinstallation terminée"
+    "INSTALLER_UNINSTALL_COMPLETE": "Désinstallation terminée",
+    "INSTALLER_PLUGINS_TITLE": "Extensions facultatives (installation automatique au premier lancement)",
+    "INSTALLER_PLUGINS_HINT": "Nous recommandons d’installer dshmarket automatiquement. Installez les autres extensions recommandées selon vos besoins.",
+    "INSTALLER_PLUGIN_MARKET": "dshmarket — Catalogue pour découvrir et installer des extensions",
+    "INSTALLER_PLUGIN_KB": "kb-config — Configurer la recherche de la base de connaissances",
+    "INSTALLER_PLUGIN_SKILLHUB": "skillhub-plugin — Marché des compétences",
+    "INSTALLER_PLUGINS_WRITE_FAILED": "Impossible d’enregistrer la sélection des extensions. Vous pourrez les installer plus tard dans l’application."
   },
   "uninstaller": {
     "welcome": "Bienvenue",

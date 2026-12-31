@@ -40,6 +40,15 @@ ManifestDPIAware true
 !macroend
 
 !macro customInit
+  StrCpy $InstallerPluginMarketSelected 1
+  StrCpy $InstallerPluginKbSelected 0
+  StrCpy $InstallerPluginSkillhubSelected 0
+  ReadEnvStr $0 "NJCB_INSTALL_PLUGINS"
+  ${If} $0 == "none"
+    StrCpy $InstallerPluginMarketSelected 0
+    StrCpy $InstallerPluginKbSelected 0
+    StrCpy $InstallerPluginSkillhubSelected 0
+  ${EndIf}
   ${If} ${isForAllUsers}
     MessageBox MB_OK|MB_ICONEXCLAMATION "$(INSTALLER_PER_USER)" /SD IDOK
     SetErrorLevel 2
@@ -100,6 +109,7 @@ ManifestDPIAware true
 
 !macro customWelcomePage
   Page custom InstallerWelcome InstallerWelcomeLeave
+  Page custom InstallerPlugins InstallerPluginsLeave
 !macroend
 
 !macro customUnInstall
@@ -256,13 +266,10 @@ ManifestDPIAware true
 !endif
 
 !macro customInstall
-  Push $0
-  StrCpy $0 0
-  ${If} ${Errors}
-    StrCpy $0 1
-  ${EndIf}
   !insertmacro InstallerPublishStage 4
   !insertmacro dshFinishDirectories
+  Call NjcbWritePipEnvironment
+  Call NjcbWritePluginSelection
   ${If} $RestartStatusJob != ""
   ${AndIf} $RestartStatusJob != 0
     System::Call 'kernel32::CloseHandle(p $RestartStatusJob)'
@@ -270,10 +277,4 @@ ManifestDPIAware true
   ${EndIf}
   ; Standard uninstall-entry metadata read by inventory tools; the upstream template records it only under its private key.
   WriteRegStr SHELL_CONTEXT "${UNINSTALL_REGISTRY_KEY}" InstallLocation "$INSTDIR"
-  ${If} $0 == 1
-    SetErrors
-  ${Else}
-    ClearErrors
-  ${EndIf}
-  Pop $0
 !macroend

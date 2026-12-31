@@ -44,7 +44,13 @@
     "INSTALLER_UNINSTALL_UNSAFE": "Der Löschbereich konnte nicht bestätigt werden. Es wurde nichts gelöscht.",
     "INSTALLER_UNINSTALL_UNKNOWN": "Ein Bereinigungsvorgang lieferte kein vollständiges Ergebnis. Weitere Schritte wurden gestoppt.",
     "INSTALLER_UNINSTALL_BLOCKED": "Diese Datei konnte nicht gelöscht werden. Schließen Sie Programme, die sie möglicherweise verwenden, prüfen Sie die Zugriffsrechte und versuchen Sie es erneut.",
-    "INSTALLER_UNINSTALL_COMPLETE": "Deinstallation abgeschlossen"
+    "INSTALLER_UNINSTALL_COMPLETE": "Deinstallation abgeschlossen",
+    "INSTALLER_PLUGINS_TITLE": "Optionale Plug-ins (automatische Installation beim ersten Start)",
+    "INSTALLER_PLUGINS_HINT": "Wir empfehlen, dshmarket automatisch zu installieren. Weitere empfohlene Plug-ins können nach Bedarf installiert werden.",
+    "INSTALLER_PLUGIN_MARKET": "dshmarket — Marktplatz zum Entdecken und Installieren von Plug-ins",
+    "INSTALLER_PLUGIN_KB": "kb-config — Suche in der Unternehmens-Wissensdatenbank einrichten",
+    "INSTALLER_PLUGIN_SKILLHUB": "skillhub-plugin — Fähigkeiten-Marktplatz",
+    "INSTALLER_PLUGINS_WRITE_FAILED": "Die Plug-in-Auswahl konnte nicht gespeichert werden. Sie können Plug-ins später in der App installieren."
   },
   "uninstaller": {
     "welcome": "Willkommen",

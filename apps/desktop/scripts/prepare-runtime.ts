@@ -23,13 +23,19 @@ type DesktopTarget = ReturnType<typeof desktopTargetPlatform>
 async function prepareElectron({ platform, arch }: DesktopTarget): Promise<string> {
   const require = createRequire(import.meta.url)
   const { version } = require('electron/package.json') as { version: string }
-  const archive = await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'download:electron',
-    () => downloadArtifact({ version, platform, arch, artifactName: 'electron', cacheRoot: BUILD_PATHS.downloads }))
   rmSync(BUILD_PATHS.electron, { recursive: true, force: true })
-  await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'extract:electron', () => extractZip(archive, { dir: BUILD_PATHS.electron }))
-  const executable = preparedElectronExecutable(BUILD_PATHS.electron, platform)
+  const localElectron = process.env.DSH_DESKTOP_ELECTRON_DIST_DIR
+  if (localElectron !== undefined) {
+    cpSync(localElectron, BUILD_PATHS.electron, { recursive: true })
+  } else {
+    const archive = await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'download:electron',
+      () => downloadArtifact({ version, platform, arch, artifactName: 'electron', cacheRoot: BUILD_PATHS.downloads }))
+    await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'extract:electron', () => extractZip(archive, { dir: BUILD_PATHS.electron }))
+  }
   // A Windows host may not run the target CPU. The workspace Electron is the same release and embeds the same Node.
-  const probe = platform === 'win32' ? require('electron') as string : executable
+  const probe = localElectron !== undefined
+    ? preparedElectronExecutable(BUILD_PATHS.electron, platform)
+    : platform === 'win32' ? require('electron') as string : preparedElectronExecutable(BUILD_PATHS.electron, platform)
   return execFileSync(probe, ['-p', 'process.versions.node'], {
     encoding: 'utf8', env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
   }).trim()

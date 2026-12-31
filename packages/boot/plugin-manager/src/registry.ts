@@ -10,10 +10,13 @@
 import type { ParsedInstallSpec } from './install-spec.ts'
 import type { PluginInstallFailureKind, PluginRegistries, Registry } from './types.ts'
 
-/** npm's own registry: what pnpm names without any configuration, and the one public registry a plan trusts as such. */
+/** Company npm registry used by every NJCB desktop installation and package lookup. */
+export const INTERNAL_NPM_REGISTRY = 'http://132.1.96.62:8861/npm/'
+
+/** npm's own registry, retained for identifying and replacing pnpm's built-in default. */
 export const OFFICIAL_NPM_REGISTRY = 'https://registry.npmjs.org/'
 
-/** Public npmmirror URL shared by the fallback configuration and public-registry comparison. */
+/** Public npmmirror URL, retained for identifying and replacing inherited public configuration. */
 export const NPMMIRROR_REGISTRY = 'https://registry.npmmirror.com/'
 
 /** An http(s) URL, as pnpm's `--registry` takes it. */

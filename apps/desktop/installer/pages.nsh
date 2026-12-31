@@ -19,6 +19,12 @@ Var InstallerBrowse
 Var InstallerExpanded
 Var InstallerMinimizeButton
 Var InstallerCloseButton
+Var InstallerPluginMarket
+Var InstallerPluginKb
+Var InstallerPluginSkillhub
+Var InstallerPluginMarketSelected
+Var InstallerPluginKbSelected
+Var InstallerPluginSkillhubSelected
 !include "${__FILEDIR__}\path.nsh"
 !include "${__FILEDIR__}\drawing.nsh"
 
@@ -91,6 +97,7 @@ Function InstallerCreate
     SendMessage $InstallerStatus ${WM_SETFONT} $InstallerSmallFont 1
     !insertmacro InstallerControlColors $InstallerStatus
 
+    ${If} $InstallerPhase == "welcome"
     ${NSD_CreateButton} 0 0 0 0 "$(INSTALLER_CHOOSE_PATH)"
     Pop $InstallerChoose
     !insertmacro InstallerPlace $InstallerChoose 232 438 136 28
@@ -136,7 +143,14 @@ Function InstallerCreate
     !insertmacro InstallerPlace $InstallerBrowse 456 434 80 34
     ${NSD_OnClick} $InstallerBrowse InstallerBrowsePath
     ${NSD_OnNotify} $InstallerBrowse InstallerPaintButton
-    ${NSD_CreateButton} 0 0 0 0 "$(INSTALLER_INSTALL)"
+    ${ElseIf} $InstallerPhase == "plugins"
+        Call NjcbDrawPluginChoices
+    ${EndIf}
+    ${If} $InstallerPhase == "plugins"
+        ${NSD_CreateButton} 0 0 0 0 "$(INSTALLER_INSTALL)"
+    ${Else}
+        ${NSD_CreateButton} 0 0 0 0 "$(^NextBtn)"
+    ${EndIf}
     Pop $InstallerButton
     !insertmacro InstallerPlace $InstallerButton ${INSTALLER_BUTTON_X} ${INSTALLER_BUTTON_Y} ${INSTALLER_BUTTON_WIDTH} ${INSTALLER_BUTTON_HEIGHT}
     SendMessage $InstallerButton ${WM_SETFONT} $InstallerFont 1
@@ -159,6 +173,9 @@ Function InstallerCreate
 FunctionEnd
 
 Function InstallerRender
+    ${If} $InstallerPhase == "plugins"
+        Return
+    ${EndIf}
     ShowWindow $InstallerChoose 0
     ShowWindow $InstallerEdit 0
     ShowWindow $InstallerEditFrame 0
@@ -186,6 +203,10 @@ Function InstallerWelcomeLeave
         MessageBox MB_OK|MB_ICONEXCLAMATION "$InstallerError"
         Abort
     ${EndIf}
+FunctionEnd
+
+Function InstallerPluginsLeave
+    Call NjcbReadPluginChoices
 FunctionEnd
 
 ; The completed page requests exit with the user's launch choice in $0.
@@ -350,5 +371,103 @@ FunctionEnd
 Function InstallerClose
     Pop $0
     System::Call 'user32::PostMessageW(p $HWNDPARENT, i ${WM_CLOSE}, p 0, p 0)'
+FunctionEnd
+
+Function NjcbWritePipEnvironment
+    Push $0
+    IfFileExists "$PROFILE\.dsh\.env" njcbPipEnvDone
+    CreateDirectory "$PROFILE\.dsh"
+    ClearErrors
+    FileOpen $0 "$PROFILE\.dsh\.env" w
+    ${If} $0 != ""
+        FileWrite $0 "PIP_INDEX_URL=http://132.1.96.62:8862/pypi/simple/$\r$\n"
+        FileWrite $0 "PIP_TRUSTED_HOST=132.1.96.62$\r$\n"
+        FileClose $0
+    ${EndIf}
+njcbPipEnvDone:
+    Pop $0
+FunctionEnd
+Function NjcbDrawPluginChoices
+    ${NSD_CreateLabel} 0 0 0 0 "$(INSTALLER_PLUGINS_TITLE)"
+    Pop $0
+    !insertmacro InstallerPlace $0 64 370 472 15
+    SendMessage $0 ${WM_SETFONT} $InstallerSmallFont 1
+    !insertmacro InstallerControlColors $0
+
+    ${NSD_CreateLabel} 0 0 0 0 "$(INSTALLER_PLUGINS_HINT)"
+    Pop $0
+    !insertmacro InstallerPlace $0 64 386 472 30
+    SendMessage $0 ${WM_SETFONT} $InstallerSmallFont 1
+    !insertmacro InstallerControlColors $0
+
+    ${NSD_CreateCheckbox} 0 0 0 0 "$(INSTALLER_PLUGIN_MARKET)"
+    Pop $InstallerPluginMarket
+    !insertmacro InstallerPlace $InstallerPluginMarket 64 420 472 15
+    ${NSD_Check} $InstallerPluginMarket
+    SendMessage $InstallerPluginMarket ${WM_SETFONT} $InstallerSmallFont 1
+    !insertmacro InstallerControlColors $InstallerPluginMarket
+
+    ${NSD_CreateCheckbox} 0 0 0 0 "$(INSTALLER_PLUGIN_KB)"
+    Pop $InstallerPluginKb
+    !insertmacro InstallerPlace $InstallerPluginKb 64 436 472 15
+    SendMessage $InstallerPluginKb ${WM_SETFONT} $InstallerSmallFont 1
+    !insertmacro InstallerControlColors $InstallerPluginKb
+
+    ${NSD_CreateCheckbox} 0 0 0 0 "$(INSTALLER_PLUGIN_SKILLHUB)"
+    Pop $InstallerPluginSkillhub
+    !insertmacro InstallerPlace $InstallerPluginSkillhub 64 452 472 15
+    SendMessage $InstallerPluginSkillhub ${WM_SETFONT} $InstallerSmallFont 1
+    !insertmacro InstallerControlColors $InstallerPluginSkillhub
+FunctionEnd
+
+Function NjcbReadPluginChoices
+    ${NSD_GetState} $InstallerPluginMarket $0
+    StrCpy $InstallerPluginMarketSelected $0
+    ${NSD_GetState} $InstallerPluginKb $0
+    StrCpy $InstallerPluginKbSelected $0
+    ${NSD_GetState} $InstallerPluginSkillhub $0
+    StrCpy $InstallerPluginSkillhubSelected $0
+FunctionEnd
+
+Function NjcbWritePluginSelection
+    Push $0
+    Push $1
+    Push $2
+    ; The bundled initializer reads this file from the default desktop profile.
+    CreateDirectory "$PROFILE\.dsh"
+    CreateDirectory "$PROFILE\.dsh\profiles"
+    CreateDirectory "$PROFILE\.dsh\profiles\desktop"
+    CreateDirectory "$PROFILE\.dsh\profiles\desktop\.njcb-auto-init"
+    ClearErrors
+    FileOpen $0 "$PROFILE\.dsh\profiles\desktop\.njcb-auto-init\installer-selection.json" w
+    ${If} $0 == ""
+        MessageBox MB_OK|MB_ICONEXCLAMATION "$(INSTALLER_PLUGINS_WRITE_FAILED)" /SD IDOK
+        Goto njcbWriteDone
+    ${EndIf}
+    FileWrite $0 '{"schema":1,"registry":"http://132.1.96.62:8861/npm/","packages":['
+    StrCpy $2 0
+    ${If} $InstallerPluginMarketSelected == 1
+        FileWrite $0 '"dshmarket"'
+        StrCpy $2 1
+    ${EndIf}
+    ${If} $InstallerPluginKbSelected == 1
+        ${If} $2 == 1
+            FileWrite $0 ","
+        ${EndIf}
+        FileWrite $0 '"kb-config"'
+        StrCpy $2 1
+    ${EndIf}
+    ${If} $InstallerPluginSkillhubSelected == 1
+        ${If} $2 == 1
+            FileWrite $0 ","
+        ${EndIf}
+        FileWrite $0 '"skillhub-plugin"'
+    ${EndIf}
+    FileWrite $0 "]}$\r$\n"
+    FileClose $0
+njcbWriteDone:
+    Pop $2
+    Pop $1
+    Pop $0
 FunctionEnd
 !endif
