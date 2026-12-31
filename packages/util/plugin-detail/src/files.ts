@@ -223,7 +223,7 @@ export async function fetchBody(url: string, maxBytes: number, signal: AbortSign
 export const INTERNAL_NPM_REGISTRY = 'http://132.1.96.62:8861/npm/'
 
 /** Source name retained for compatibility; all source names resolve to the company npm registry. */
-export const NPM_FILE_SOURCES = ['npmmirror'] as const satisfies readonly NpmFileSource[]
+export const NPM_FILE_SOURCES: readonly NpmFileSource[] = ['npmmirror']
 
 /**
  * Order the configured npm file CDNs by a caller's preference: the preferred ones that are configured, in the preferred
