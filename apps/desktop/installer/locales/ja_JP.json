@@ -44,7 +44,13 @@
     "INSTALLER_UNINSTALL_UNSAFE": "削除範囲を確認できないため、削除を開始しませんでした。",
     "INSTALLER_UNINSTALL_UNKNOWN": "削除処理の完全な結果が得られないため、後続の処理を停止しました。",
     "INSTALLER_UNINSTALL_BLOCKED": "このファイルを削除できません。使用している可能性のあるプログラムを閉じ、アクセス権を確認して再試行してください。",
-    "INSTALLER_UNINSTALL_COMPLETE": "アンインストールが完了しました"
+    "INSTALLER_UNINSTALL_COMPLETE": "アンインストールが完了しました",
+    "INSTALLER_PLUGINS_TITLE": "オプションのプラグイン（初回起動時に社内レジストリから自動インストール）",
+    "INSTALLER_PLUGINS_HINT": "dshmarket の自動インストールを推奨します。その他の推奨プラグインは必要に応じてインストールしてください。",
+    "INSTALLER_PLUGIN_MARKET": "dshmarket — プラグインの検索・インストール・管理",
+    "INSTALLER_PLUGIN_KB": "kb-config — 社内ナレッジベースの検索を設定",
+    "INSTALLER_PLUGIN_SKILLHUB": "skillhub-plugin — スキルマーケット",
+    "INSTALLER_PLUGINS_WRITE_FAILED": "プラグインの選択を保存できませんでした。インストール後、アプリ内でプラグインを追加できます。"
   },
   "uninstaller": {
     "welcome": "アンインストール ウィザードへようこそ",

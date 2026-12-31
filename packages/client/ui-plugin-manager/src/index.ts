@@ -5,6 +5,9 @@ import z from '@deepseek-ai/schemastery'
 import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
 import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
 
+/** Company npm registry probed by the installation dialog. */
+const COMPANY_NPM_REGISTRY = 'http://132.1.96.62:8861/npm/'
+
 declare module '@deepseek-ai/cordis' {
   interface Context {
     pluginRegistryProbe: PluginRegistryProbe
@@ -13,15 +16,15 @@ declare module '@deepseek-ai/cordis' {
 
 /** Registry-probe deadline and process-local cache policy. */
 export interface Config {
-  /** Whether the dialog can compare the public npm registries. */
+  /** Whether the dialog can probe the company npm registry. */
   registryProbeEnabled: boolean
-  /** Deadline for the parallel HTTPS probes, including response cleanup. */
+  /** Deadline for the registry probe, including response cleanup. */
   registryProbeTimeoutMs: number
   /** Lifetime of a winning registry or unavailable result. */
   registryProbeCacheTtlMs: number
 }
 
-/** Compares public registry responses on the Host; the Client owns the initial selection. */
+/** Probes the company registry response on the Host; the Client owns the initial selection. */
 export default class PluginRegistryProbe extends TypertRemoteService {
   static Config: z<Partial<Config>, Config> = z.object({
     registryProbeEnabled: z.boolean().default(true),
@@ -42,9 +45,9 @@ export default class PluginRegistryProbe extends TypertRemoteService {
   }
 
   /**
-   * Race npm and npmmirror HTTPS ping responses through the Host's fetch proxy.
-   * Concurrent readers share a probe; a winner cancels and awaits the other request.
-   * @returns the first registry with a successful response, or null when disabled or neither responds successfully; results are cached.
+   * Probe the company npm registry through the Host's fetch proxy.
+   * Concurrent readers share a probe.
+   * @returns the company registry when it responds successfully, or null when disabled or unavailable; results are cached.
    * @throws rejects when the service has been unloaded.
    */
   @Remote
@@ -59,8 +62,9 @@ export default class PluginRegistryProbe extends TypertRemoteService {
   private async probe(): Promise<string | null> {
     const finished = new AbortController()
     const signal = AbortSignal.any([this.lifetime.signal, finished.signal, AbortSignal.timeout(this.config.registryProbeTimeoutMs)])
-    const requests = ['https://registry.npmjs.org/-/ping', 'https://registry.npmmirror.com/-/ping'].map(async endpoint => ({
-      registry: new URL('/', endpoint).href,
+    const registryUrl = new URL(COMPANY_NPM_REGISTRY).href
+    const requests = [`${registryUrl}-/ping`].map(async endpoint => ({
+      registry: registryUrl,
       response: await fetch(endpoint, { signal, redirect: 'error' }),
     }))
     const successful = requests.map(async (request) => {

@@ -1,0 +1,4 @@
+# NJCB Auto Init: one-shot initializer for the desktop profile.
+- insert:
+    - id: njcb-auto-init
+      name: njcb-auto-init

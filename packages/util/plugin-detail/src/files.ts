@@ -219,8 +219,11 @@ export async function fetchBody(url: string, maxBytes: number, signal: AbortSign
   return { ok: true, bytes: Buffer.concat(chunks) }
 }
 
-/** Every npm file CDN, in the default order. */
-export const NPM_FILE_SOURCES = ['jsdelivr', 'unpkg', 'npmmirror'] as const satisfies readonly NpmFileSource[]
+/** Company npm registry used for every package detail file request. */
+export const INTERNAL_NPM_REGISTRY = 'http://132.1.96.62:8861/npm/'
+
+/** Source name retained for compatibility; all source names resolve to the company npm registry. */
+export const NPM_FILE_SOURCES: readonly NpmFileSource[] = ['npmmirror']
 
 /**
  * Order the configured npm file CDNs by a caller's preference: the preferred ones that are configured, in the preferred
@@ -243,10 +246,14 @@ export function encodePath(path: string): string {
   return path.split('/').map(encodeURIComponent).join('/')
 }
 
+const internalNpmFileUrl = (name: string, version: string, path: string): string =>
+  `${INTERNAL_NPM_REGISTRY}${name}/${version}/files/${encodePath(path)}`
+
+// Keep the historical source names as configuration vocabulary, but never route any of them to a public CDN.
 const NPM_FILE_URLS: Record<NpmFileSource, (name: string, version: string, path: string) => string> = {
-  jsdelivr: (name, version, path) => `https://cdn.jsdelivr.net/npm/${name}@${version}/${encodePath(path)}`,
-  unpkg: (name, version, path) => `https://unpkg.com/${name}@${version}/${encodePath(path)}`,
-  npmmirror: (name, version, path) => `https://registry.npmmirror.com/${name}/${version}/files/${encodePath(path)}`,
+  jsdelivr: internalNpmFileUrl,
+  unpkg: internalNpmFileUrl,
+  npmmirror: internalNpmFileUrl,
 }
 
 /**

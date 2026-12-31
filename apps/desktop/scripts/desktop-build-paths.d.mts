@@ -22,6 +22,13 @@ export interface DesktopTargetBuildPaths {
 }
 
 /**
+ * Return the directory that owns mutable Desktop build output.
+ * @param environment - Packaging environment with an optional absolute build directory.
+ * @returns Absolute build directory.
+ */
+export function desktopBuildRoot(environment?: NodeJS.ProcessEnv): string
+
+/**
  * Resolve the fixed build target selected by a packaging environment.
  * @param env - Packaging environment.
  * @param hostPlatform - Build-host platform used when no target override exists.

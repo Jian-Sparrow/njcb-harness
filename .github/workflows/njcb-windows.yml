@@ -1,20 +1,14 @@
 name: njcb harness Windows x64
-run-name: NJCB Windows x64 · ${{ github.ref_name }} · ${{ github.event_name }}
-
 on:
   workflow_dispatch:
   push:
-    branches: [njcb-main, preview]
-
+    branches: [njcb-main]
+    paths:
+      - '.github/workflows/njcb-windows.yml'
 permissions:
   contents: read
-
-env:
-  DSH_LEGACY_TYPESCRIPT_COMPILER: ${{ vars.DSH_LEGACY_TYPESCRIPT_COMPILER }}
-
 jobs:
   installer:
-    if: github.event.deleted != true && (github.ref == 'refs/heads/njcb-main' || github.ref == 'refs/heads/preview')
     runs-on: windows-2022
     timeout-minutes: 180
     env:
@@ -44,6 +38,10 @@ jobs:
           '@ | Set-Content apps/desktop/.env.windows -Encoding utf8
           pnpm run package:desktop:win:x64:unsigned --check --build-version $env:BUILD_VERSION
       - name: Build full installer and smoke-test embedded runtime
+        env:
+          # GitHub-hosted runners cannot reach the company npm registry.
+          # This override is limited to build-time dependency preparation.
+          DSH_DESKTOP_NPM_REGISTRY: https://registry.npmjs.org/
         run: pnpm run package:desktop:win:x64:unsigned --build-version $env:BUILD_VERSION
       - name: Verify and install on clean Windows runner
         shell: pwsh
@@ -80,7 +78,7 @@ jobs:
           "$hash  $($exe.Name)" | Set-Content "$out/SHA256.txt" -Encoding ascii
       - uses: actions/upload-artifact@v4
         with:
-          name: njcb-harness-windows-x64${{ github.ref_name == 'preview' && '-preview' || '' }}
+          name: njcb-harness-windows-x64
           path: |
             apps/desktop/.desktop-build/targets/win-x64/unsigned-artifacts/*.exe
             apps/desktop/.desktop-build/targets/win-x64/unsigned-artifacts/SHA256.txt

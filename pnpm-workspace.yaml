@@ -8,6 +8,8 @@ packages:
   - native/system/packages/*
   # Product assemblies over the package tier; apps/cli owns the `dsh` bin.
   - apps/*
+  # Company initializer bundled into the desktop Host runtime.
+  - apps/desktop/njcb/*
   # Private package owning repository-level benchmark dependencies.
   - benchmarks
   - scripts/review-workbench

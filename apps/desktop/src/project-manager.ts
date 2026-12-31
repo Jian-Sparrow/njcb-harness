@@ -29,7 +29,8 @@ const PROJECT_NAME = '@deepseek-ai/dsh-desktop-runtime'
 const DSH_PACKAGE = '@deepseek-ai/dsh'
 const CORE_BUILD_PACKAGE = '@deepseek-ai/dsh-subprocess-local'
 const WEB_PROFILE = PROFILE_TEMPLATES.web as ProfileTemplate
-const DESKTOP_BUNDLES = [...WEB_PROFILE.bundles, DESKTOP_HOST_PACKAGE]
+const NJCB_AUTO_INIT_BUNDLE = 'njcb-auto-init'
+const DESKTOP_BUNDLES = [...WEB_PROFILE.bundles, DESKTOP_HOST_PACKAGE, NJCB_AUTO_INIT_BUNDLE]
 const WORKSPACE_SETTINGS = 'nodeLinker: hoisted\nautoInstallPeers: false\n'
 function writeJson(path: string, value: unknown): void {
   writeFileSync(path, `${JSON.stringify(value, undefined, 2)}\n`, { mode: 0o600 })
@@ -175,9 +176,14 @@ export function createPluginProfile(projectDir: string): void {
   initProfile(projectDir, DESKTOP_BUNDLES)
   const manifest = readProfileManifest('dsh', projectDir)
   const bundles = manifest.dsh?.profile?.bundles ?? []
-  if (bundles.includes(DESKTOP_HOST_PACKAGE)) return
-  const hostIndex = bundles.findLastIndex(name => WEB_PROFILE.bundles.includes(name)) + 1
-  writeProfileBundles(projectDir, manifest, [
-    ...bundles.slice(0, hostIndex), DESKTOP_HOST_PACKAGE, ...bundles.slice(hostIndex),
-  ])
+  const next = [...bundles]
+  if (!next.includes(DESKTOP_HOST_PACKAGE)) {
+    const hostIndex = next.findLastIndex(name => WEB_PROFILE.bundles.includes(name)) + 1
+    next.splice(hostIndex, 0, DESKTOP_HOST_PACKAGE)
+  }
+  // Resolve the company initializer from the bundled Host runtime, including
+  // profiles created by an earlier release.
+  if (!next.includes(NJCB_AUTO_INIT_BUNDLE)) next.push(NJCB_AUTO_INIT_BUNDLE)
+  if (next.length === bundles.length) return
+  writeProfileBundles(projectDir, manifest, next)
 }
